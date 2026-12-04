@@ -1654,6 +1654,31 @@
     </div>
   </div>
 
+  <!-- ==================== NOTIFICATION DETAIL POP-UP MODAL ==================== -->
+  <div id="notifDetailModal" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-2xs flex items-center justify-center p-4" role="dialog" aria-modal="true">
+    <div class="bg-white rounded-2xl max-w-md w-full border border-slate-200 shadow-2xl p-5 sm:p-6 space-y-4">
+      <div class="flex items-start justify-between gap-3 border-b border-slate-100 pb-3">
+        <div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <span id="notifDetailBadge" class="text-[10px] font-extrabold px-2.5 py-0.5 rounded-full bg-teal-100 text-teal-900">Activity</span>
+            <span id="notifDetailReadState" class="text-[11px] font-bold text-emerald-700">✓ Read</span>
+          </div>
+          <h3 id="notifDetailTitle" class="text-base sm:text-lg font-extrabold text-slate-900 mt-1">Notification Details</h3>
+          <p id="notifDetailTimeAgo" class="text-[11px] text-slate-500 tabular-nums mt-0.5">Just now</p>
+        </div>
+        <button type="button" onclick="closeNotificationDetailModal()" class="text-slate-400 hover:text-slate-700 font-bold text-lg px-2 cursor-pointer">✕</button>
+      </div>
+
+      <div id="notifDetailBody" class="space-y-2.5 text-xs text-slate-700 bg-slate-50 rounded-xl p-4 border border-slate-200 leading-relaxed"></div>
+
+      <div class="flex justify-end pt-1">
+        <button type="button" onclick="closeNotificationDetailModal()" class="px-4 py-2 rounded-xl bg-deped-900 hover:bg-deped-800 text-white text-xs font-bold cursor-pointer">
+          Close
+        </button>
+      </div>
+    </div>
+  </div>
+
   <script>
     const ACCOUNTS_KEY = 'kalingashs_clean_accounts_v1';
     const SESSION_KEY = 'kalingashs_clean_session_v1';
@@ -2633,6 +2658,48 @@
     }
 
     // ==================== NOTIFICATION BELL ====================
+    function parseNotificationTimestamp(rawTs, fallbackDateStr) {
+      if (typeof rawTs === 'number' && !Number.isNaN(rawTs) && rawTs > 100000000000) {
+        return rawTs;
+      }
+      if (typeof rawTs === 'string' && rawTs.trim()) {
+        const num = Number(rawTs);
+        if (!Number.isNaN(num) && num > 100000000000) return num;
+        const parsed = Date.parse(rawTs);
+        if (!Number.isNaN(parsed)) return parsed;
+      }
+      if (fallbackDateStr) {
+        const dParsed = Date.parse(fallbackDateStr);
+        if (!Number.isNaN(dParsed)) return dParsed;
+      }
+      return Date.now();
+    }
+
+    function formatNotificationTimeLabel(ts) {
+      const validTs = Number(ts);
+      if (!validTs || Number.isNaN(validTs)) return 'Recently';
+      const diffMs = Math.max(0, Date.now() - validTs);
+      const sec = Math.floor(diffMs / 1000);
+      const oneDayMs = 24 * 60 * 60 * 1000;
+
+      if (diffMs >= oneDayMs) {
+        return new Date(validTs).toLocaleDateString([], {
+          month: 'short',
+          day: 'numeric',
+          year: 'numeric'
+        });
+      }
+      if (sec < 60) {
+        return `${Math.max(1, sec)}s ago`;
+      }
+      const min = Math.floor(sec / 60);
+      if (min < 60) {
+        return `${min}m ago`;
+      }
+      const hr = Math.floor(min / 60);
+      return `${hr}h ago`;
+    }
+
     function getNotificationsForCurrentUser() {
       if (!currentUser) return [];
       const list = [];
@@ -2645,9 +2712,11 @@
           const isMine = String(r.owner || '').toLowerCase() === myU || String(r.studentName || '').toLowerCase() === myName;
           const st = r.caseStatus || 'New';
           if (isMine && (st === 'Accepted' || st === 'Declined' || st === 'Talk Done')) {
+            const ts = parseNotificationTimestamp(r.updatedAt || r.id, r.dateISO);
             list.push({
               id: `notif_req_${r.id}_${st}`,
-              ts: Number(r.id || 0),
+              ts,
+              timeLabel: formatNotificationTimeLabel(ts),
               badge: st === 'Accepted' ? 'Accepted' : st === 'Declined' ? 'Declined' : 'Completed',
               badgeCls: st === 'Accepted'
                 ? 'bg-emerald-100 text-emerald-900'
@@ -2669,9 +2738,11 @@
         meetingInvites.forEach((inv) => {
           const matchStudent = String(inv.studentName || '').toLowerCase().includes(String(currentUser.firstName || '').toLowerCase());
           if (matchStudent) {
+            const ts = parseNotificationTimestamp(inv.id, inv.date);
             list.push({
               id: `notif_inv_stu_${inv.id}`,
-              ts: Number(inv.id || 0),
+              ts,
+              timeLabel: formatNotificationTimeLabel(ts),
               badge: 'Invitation',
               badgeCls: 'bg-indigo-100 text-indigo-900',
               who: inv.sentBy || 'Faculty / Guidance',
@@ -2685,9 +2756,11 @@
         talkRequests.forEach((r) => {
           const st = r.caseStatus || 'New';
           if (st === 'Accepted' || st === 'Declined' || st === 'Talk Done') {
+            const ts = parseNotificationTimestamp(r.updatedAt || r.id, r.dateISO);
             list.push({
               id: `notif_adm_req_${r.id}_${st}`,
-              ts: Number(r.id || 0),
+              ts,
+              timeLabel: formatNotificationTimeLabel(ts),
               badge: st,
               badgeCls: st === 'Accepted'
                 ? 'bg-emerald-100 text-emerald-900'
@@ -2703,9 +2776,11 @@
         });
 
         meetingInvites.forEach((inv) => {
+          const ts = parseNotificationTimestamp(inv.id, inv.date);
           list.push({
             id: `notif_adm_inv_${inv.id}`,
-            ts: Number(inv.id || 0),
+            ts,
+            timeLabel: formatNotificationTimeLabel(ts),
             badge: 'Invite Sent',
             badgeCls: 'bg-indigo-100 text-indigo-900',
             who: `${inv.sentBy || 'Faculty'} → ${inv.studentName || 'Student'} (${inv.recipient || 'Parent/Guardian'})`,
@@ -2717,9 +2792,11 @@
       } else {
         const visibleReqs = getVisibleTalkRequestsForUser();
         visibleReqs.forEach((r) => {
+          const ts = parseNotificationTimestamp(r.updatedAt || r.id, r.dateISO);
           list.push({
             id: `notif_tch_req_${r.id}_${r.caseStatus || 'New'}`,
-            ts: Number(r.id || 0),
+            ts,
+            timeLabel: formatNotificationTimeLabel(ts),
             badge: r.caseStatus || 'New Request',
             badgeCls: 'bg-amber-100 text-amber-950',
             who: `${r.studentName || 'Student'} (${r.gradeLevel || 'SHS'})`,
@@ -2732,9 +2809,11 @@
         meetingInvites.forEach((inv) => {
           const myFull = `${currentUser.firstName} ${currentUser.lastName}`.toLowerCase();
           if (String(inv.sentBy || '').toLowerCase() === myFull || isGuidanceUser(currentUser)) {
+            const ts = parseNotificationTimestamp(inv.id, inv.date);
             list.push({
               id: `notif_tch_inv_${inv.id}`,
-              ts: Number(inv.id || 0),
+              ts,
+              timeLabel: formatNotificationTimeLabel(ts),
               badge: 'Invite Sent',
               badgeCls: 'bg-indigo-100 text-indigo-900',
               who: `${inv.sentBy || 'Faculty'} → ${inv.studentName || 'Student'} (${inv.recipient || ''})`,
@@ -2746,7 +2825,7 @@
         });
       }
 
-      return list.sort((a, b) => b.ts - a.ts);
+      return list.sort((a, b) => Number(b.ts || 0) - Number(a.ts || 0));
     }
 
     function renderNotificationsBell() {
@@ -2766,7 +2845,7 @@
       }
 
       if (subEl) {
-        subEl.textContent = `${unread.length} unread • ${items.length} total activity detail${items.length === 1 ? '' : 's'}`;
+        subEl.textContent = `Newest first • ${unread.length} unread of ${items.length}`;
       }
 
       if (!items.length) {
@@ -2777,12 +2856,15 @@
       listEl.innerHTML = items.map((n) => {
         const isUnread = !readNotificationIds.has(n.id);
         return `
-          <div onclick="markSingleNotificationRead('${escapeHtml(n.id)}')" class="p-3 rounded-xl border cursor-pointer transition ${
-            isUnread ? 'bg-teal-50/60 border-teal-200' : 'bg-slate-50 border-slate-200 opacity-85'
+          <div onclick="openNotificationDetail('${escapeHtml(n.id)}')" class="p-3 rounded-xl border cursor-pointer transition ${
+            isUnread ? 'bg-teal-50/70 border-teal-200 hover:bg-teal-50' : 'bg-slate-50 border-slate-200 hover:bg-slate-100/70 opacity-90'
           }">
             <div class="flex items-center justify-between gap-2 mb-1">
-              <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full ${n.badgeCls}">${escapeHtml(n.badge)}</span>
-              ${isUnread ? '<span class="text-[10px] font-bold text-teal-800">● New</span>' : '<span class="text-[10px] text-slate-400">Read</span>'}
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full ${n.badgeCls}">${escapeHtml(n.badge)}</span>
+                <span class="text-[10px] font-semibold text-slate-500 tabular-nums">${escapeHtml(n.timeLabel)}</span>
+              </div>
+              ${isUnread ? '<span class="text-[10px] font-extrabold text-teal-800">● Unread</span>' : '<span class="text-[10px] font-bold text-slate-500">Read</span>'}
             </div>
             <div class="space-y-0.5 text-[11px] text-slate-700 leading-snug">
               <div><strong class="text-slate-900">Who:</strong> ${escapeHtml(n.who)}</div>
@@ -2793,6 +2875,54 @@
           </div>
         `;
       }).join('');
+    }
+
+    function openNotificationDetail(id) {
+      if (!id) return;
+      const items = getNotificationsForCurrentUser();
+      const target = items.find((n) => String(n.id) === String(id));
+      readNotificationIds.add(String(id));
+      persistData();
+      renderNotificationsBell();
+
+      if (!target) return;
+
+      const modal = document.getElementById('notifDetailModal');
+      const badgeEl = document.getElementById('notifDetailBadge');
+      const readEl = document.getElementById('notifDetailReadState');
+      const titleEl = document.getElementById('notifDetailTitle');
+      const timeAgoEl = document.getElementById('notifDetailTimeAgo');
+      const bodyEl = document.getElementById('notifDetailBody');
+
+      if (badgeEl) {
+        badgeEl.textContent = target.badge;
+        badgeEl.className = `text-[10px] font-extrabold px-2.5 py-0.5 rounded-full ${target.badgeCls}`;
+      }
+      if (readEl) {
+        readEl.textContent = '✓ Marked as Read';
+        readEl.className = 'text-[11px] font-bold text-emerald-700';
+      }
+      if (titleEl) titleEl.textContent = target.what;
+      if (timeAgoEl) {
+        const exactDateTime = target.ts
+          ? new Date(target.ts).toLocaleString([], { month: 'short', day: 'numeric', year: 'numeric', hour: '2-digit', minute: '2-digit' })
+          : '';
+        timeAgoEl.textContent = `${target.timeLabel}${exactDateTime ? ' • ' + exactDateTime : ''}`;
+      }
+      if (bodyEl) {
+        bodyEl.innerHTML = `
+          <div><strong class="text-slate-900">Who:</strong> ${escapeHtml(target.who)}</div>
+          <div><strong class="text-slate-900">What:</strong> ${escapeHtml(target.what)}</div>
+          <div><strong class="text-slate-900">When:</strong> ${escapeHtml(target.when)}</div>
+          <div><strong class="text-slate-900">Where:</strong> ${escapeHtml(target.where)}</div>
+        `;
+      }
+
+      if (modal) modal.classList.remove('hidden');
+    }
+
+    function closeNotificationDetailModal() {
+      document.getElementById('notifDetailModal')?.classList.add('hidden');
     }
 
     function toggleNotificationPopover(e) {
@@ -3855,6 +3985,7 @@
       const target = talkRequests.find((item) => String(item.id) === String(reqId));
       if (!target) return;
       target.caseStatus = nextStatus;
+      target.updatedAt = Date.now();
       persistData();
       renderTeacherConsole();
       await pushToSheetCloud('requests', target);
