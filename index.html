@@ -358,7 +358,16 @@
             />
           </div>
           <div>
-            <label for="loginPass" class="block text-xs font-semibold text-slate-700 mb-1">Password *</label>
+            <div class="flex items-center justify-between mb-1">
+              <label for="loginPass" class="block text-xs font-semibold text-slate-700">Password *</label>
+              <button
+                type="button"
+                onclick="openForgotPasswordModal()"
+                class="text-[11px] font-bold text-teal-700 hover:text-teal-900 underline cursor-pointer"
+              >
+                Forgot / Reset Password?
+              </button>
+            </div>
             <input
               id="loginPass"
               type="password"
@@ -369,13 +378,7 @@
           </div>
         </div>
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pt-1">
-          <div class="flex items-center gap-2 flex-wrap">
-            <span id="liveSyncStatus" class="text-[11px] font-semibold text-slate-500">Connecting online school sync...</span>
-            <span id="lastSyncedAuth" class="text-[11px] text-slate-400 tabular-nums"></span>
-            <button type="button" onclick="pullFromSheetCloud(true)" class="text-[11px] font-bold text-teal-700 underline cursor-pointer">
-              Refresh Online Data
-            </button>
-          </div>
+          <p id="liveSyncStatus" class="text-xs text-slate-500">Connecting to Google Sheets...</p>
           <button
             id="loginSubmitBtn"
             type="submit"
@@ -386,30 +389,27 @@
         </div>
       </form>
 
-      <!-- First-Use Signup Form -->
-      <form id="signupForm" onsubmit="handleSignup(event)" class="hidden space-y-5">
-        <div>
-          <span class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-2">Select Role *</span>
-          <div class="grid grid-cols-2 gap-3">
-            <button
-              id="roleStudentBtn"
-              type="button"
-              onclick="setSignupRole('student')"
-              class="p-3 rounded-xl border-2 border-teal-600 bg-teal-50 text-teal-950 text-left cursor-pointer"
-            >
-              <div class="font-bold text-sm">Student</div>
-              <div class="text-[11px] text-teal-800">Grade 11 or Grade 12 • For Talking to a Teacher/Guidance</div>
-            </button>
-            <button
-              id="roleTeacherBtn"
-              type="button"
-              onclick="setSignupRole('teacher')"
-              class="p-3 rounded-xl border border-slate-300 bg-white text-slate-700 hover:bg-slate-50 text-left cursor-pointer"
-            >
-              <div class="font-bold text-sm">Faculty / Guidance / Admin</div>
-              <div class="text-[11px] text-slate-500">Teacher, Guidance, or Administrator</div>
-            </button>
-          </div>
+      <!-- Sign Up Form -->
+      <form id="signupForm" onsubmit="handleSignup(event)" class="hidden space-y-4">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <button
+            id="roleStudentBtn"
+            type="button"
+            onclick="setSignupRole('student')"
+            class="p-3 rounded-xl border-2 border-teal-600 bg-teal-50 text-teal-950 text-left cursor-pointer"
+          >
+            <div class="text-xs font-extrabold uppercase tracking-wider">Learner Role</div>
+            <div class="text-sm font-bold mt-0.5">Student (Grade 11 &amp; 12)</div>
+          </button>
+          <button
+            id="roleTeacherBtn"
+            type="button"
+            onclick="setSignupRole('teacher')"
+            class="p-3 rounded-xl border border-slate-300 bg-white text-slate-700 text-left cursor-pointer"
+          >
+            <div class="text-xs font-extrabold uppercase tracking-wider">School Personnel Role</div>
+            <div class="text-sm font-bold mt-0.5">Teacher / Guidance / Admin</div>
+          </button>
         </div>
 
         <!-- Student Info -->
@@ -1172,177 +1172,153 @@
 
         <div id="stressBarChart" class="space-y-3"></div>
 
-        <div class="pt-2 border-t border-slate-100">
-          <div class="text-xs font-bold text-slate-700 mb-2.5">Top Reported Stressors</div>
-          <div id="stressorBars" class="space-y-2.5"></div>
+        <div class="pt-3 border-t border-slate-100 space-y-2.5">
+          <div class="text-xs font-extrabold uppercase tracking-wider text-slate-700">Reported Stressors</div>
+          <div id="stressorBars" class="space-y-2"></div>
         </div>
       </div>
 
       <div class="lg:col-span-6 bg-white rounded-2xl border border-slate-200 p-5 space-y-4">
-        <div class="border-b border-slate-100 pb-3">
-          <span class="text-[11px] font-bold uppercase tracking-wider text-indigo-700">Schedule &amp; Outreach</span>
-          <h3 class="text-base font-extrabold text-slate-900">Send Meeting Invitation (Parent / Guardian / Student)</h3>
+        <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+          <div>
+            <span class="text-[11px] font-bold uppercase tracking-wider text-indigo-700">Parent &amp; Learner Outreach</span>
+            <h3 class="text-base font-extrabold text-slate-900">Meeting Invitations &amp; Direct Contact</h3>
+          </div>
+          <span class="text-xs font-semibold px-2.5 py-1 rounded-full bg-indigo-50 text-indigo-900 border border-indigo-200">
+            RA 10173 Guarded
+          </span>
         </div>
 
-        <form id="inviteForm" onsubmit="sendMeetingInvite(event)" class="space-y-3">
+        <form id="inviteForm" onsubmit="sendMeetingInvite(event)" class="space-y-3 text-xs">
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <label for="inviteStudentSelect" class="block text-xs font-semibold text-slate-700 mb-1">Select Learner *</label>
+              <label for="inviteStudentSearch" class="block font-semibold text-slate-700 mb-1">Search Learner / LRN</label>
               <input
                 id="inviteStudentSearch"
-                type="search"
+                type="text"
                 oninput="populateInviteStudentDropdown()"
-                placeholder="Search student name or LRN..."
-                class="w-full px-3 py-1.5 mb-1.5 rounded-xl border border-slate-300 bg-white text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                placeholder="Type name or LRN..."
+                class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs sm:text-sm"
               />
-              <select id="inviteStudentSelect" onchange="autofillParentContact()" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs sm:text-sm"></select>
             </div>
             <div>
-              <label for="inviteRecipient" class="block text-xs font-semibold text-slate-700 mb-1">Invite Recipient *</label>
-              <select id="inviteRecipient" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs sm:text-sm">
-                <option value="Parent / Guardian">Parent / Guardian</option>
-                <option value="Parent + Student Together">Parent + Student Together</option>
-                <option value="Student Check-In">Student Check-In</option>
-              </select>
+              <label for="inviteStudentSelect" class="block font-semibold text-slate-700 mb-1">Select Learner *</label>
+              <select
+                id="inviteStudentSelect"
+                onchange="autofillParentContact()"
+                class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs sm:text-sm"
+              ></select>
             </div>
           </div>
 
-          <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
+          <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
             <div>
-              <span class="font-bold text-slate-800">Parent/Guardian Contact:</span>
-              <span id="parentContactPreview" class="text-slate-600 tabular-nums ml-1">None provided</span>
+              <div class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Registered Parent / Guardian Contact</div>
+              <div id="parentContactPreview" class="text-xs font-semibold text-slate-800 mt-0.5">No parent/guardian phone provided</div>
             </div>
-            <div class="flex items-center gap-2">
-              <a id="directParentCall" href="#" class="px-3 py-1.5 rounded-lg bg-slate-200 text-slate-400 font-bold pointer-events-none">
-                📞 Phone Call
-              </a>
-              <a id="directParentSms" href="#" class="px-3 py-1.5 rounded-lg bg-slate-200 text-slate-400 font-bold pointer-events-none">
-                💬 SMS
-              </a>
+            <div class="flex items-center gap-2 shrink-0">
+              <a id="directParentCall" href="#" class="px-3 py-1.5 rounded-lg bg-slate-200 text-slate-400 font-bold pointer-events-none">Call</a>
+              <a id="directParentSms" href="#" class="px-3 py-1.5 rounded-lg bg-slate-200 text-slate-400 font-bold pointer-events-none">SMS</a>
             </div>
           </div>
 
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <div>
-              <label for="inviteDate" class="block text-xs font-semibold text-slate-700 mb-1">Meeting Date *</label>
+              <label for="inviteRecipient" class="block font-semibold text-slate-700 mb-1">Invite Recipient</label>
+              <select id="inviteRecipient" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs sm:text-sm">
+                <option value="Parent / Guardian & Learner">Parent / Guardian &amp; Learner</option>
+                <option value="Parent / Guardian">Parent / Guardian</option>
+                <option value="Learner Only">Learner Only</option>
+              </select>
+            </div>
+            <div>
+              <label for="inviteDate" class="block font-semibold text-slate-700 mb-1">Meeting Date *</label>
               <input id="inviteDate" type="date" required class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs sm:text-sm" />
             </div>
             <div>
-              <label for="inviteTime" class="block text-xs font-semibold text-slate-700 mb-1">Time Slot *</label>
-              <input id="inviteTime" type="time" value="14:00" required class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs sm:text-sm" />
-            </div>
-            <div>
-              <label for="inviteVenue" class="block text-xs font-semibold text-slate-700 mb-1">Venue / Channel *</label>
-              <select id="inviteVenue" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs sm:text-sm">
-                <option value="Pila SHS Guidance Room">Pila SHS Guidance Room</option>
-                <option value="Adviser Faculty Desk">Adviser Faculty Desk</option>
-                <option value="Phone / Voice Call">Phone / Voice Call</option>
-                <option value="Online / Video Call">Online / Video Call</option>
-              </select>
+              <label for="inviteTime" class="block font-semibold text-slate-700 mb-1">Meeting Time *</label>
+              <input id="inviteTime" type="text" required value="01:30 PM" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs sm:text-sm" />
             </div>
           </div>
 
-          <div>
-            <label for="inviteAgenda" class="block text-xs font-semibold text-slate-700 mb-1">Supportive Agenda / Note</label>
-            <input
-              id="inviteAgenda"
-              type="text"
-              placeholder="e.g., Supportive check-in on academic load & well-being plan"
-              class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs sm:text-sm"
-            />
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label for="inviteVenue" class="block font-semibold text-slate-700 mb-1">Venue / Modality</label>
+              <input id="inviteVenue" type="text" value="Pila SHS Guidance / Faculty Room" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs sm:text-sm" />
+            </div>
+            <div>
+              <label for="inviteAgenda" class="block font-semibold text-slate-700 mb-1">Purpose / Agenda</label>
+              <input id="inviteAgenda" type="text" placeholder="e.g., Supportive check-in on academic load" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs sm:text-sm" />
+            </div>
           </div>
 
           <div class="flex justify-end">
-            <button type="submit" class="px-5 py-2.5 rounded-xl bg-teal-700 hover:bg-teal-800 text-white text-xs sm:text-sm font-bold cursor-pointer transition">
+            <button type="submit" class="px-4 py-2 rounded-xl bg-indigo-700 hover:bg-indigo-800 text-white text-xs sm:text-sm font-bold cursor-pointer">
               Send Meeting Invitation
             </button>
           </div>
         </form>
 
-        <div id="sentInvitesList" class="space-y-2 pt-2 border-t border-slate-100 max-h-44 overflow-y-auto"></div>
+        <div id="sentInvitesList" class="space-y-2 pt-2 border-t border-slate-100"></div>
       </div>
     </section>
 
     <!-- Talk Requests Queue -->
-    <section class="bg-white rounded-2xl border border-slate-200 p-5 space-y-3">
+    <section class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 space-y-4">
       <div class="flex items-center justify-between border-b border-slate-100 pb-3">
         <div>
-          <span class="text-[11px] font-bold uppercase tracking-wider text-deped-800">Learner Outreach</span>
-          <h3 class="text-base font-extrabold text-slate-900">Student Talk Requests</h3>
+          <span class="text-[11px] font-extrabold uppercase tracking-wider text-deped-800">Student Support Queue</span>
+          <h3 class="text-base sm:text-lg font-extrabold text-slate-900">Talk Requests</h3>
         </div>
-        <span id="teacherReqBadge" class="text-xs font-bold px-3 py-1 rounded-full bg-indigo-50 text-indigo-900 border border-indigo-200 tabular-nums">
+        <span id="teacherReqBadge" class="text-xs font-bold px-3 py-1 rounded-full bg-amber-100 text-amber-950 tabular-nums">
           0 requests
         </span>
       </div>
       <div id="teacherTalkQueue" class="space-y-4"></div>
     </section>
 
-    <!-- Teacher Personal Accomplished Talks & Suggested Tasks Panel (Teacher Role Only) -->
-    <section id="teacherStatsPanel" class="hidden bg-white rounded-2xl border border-slate-200 p-5 space-y-4">
-      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-100 pb-3">
-        <div>
-          <span class="text-[11px] font-extrabold uppercase tracking-wider text-teal-700">My Faculty Well-Being Summary</span>
-          <h3 class="text-base font-extrabold text-slate-900">Accomplished Talks &amp; Suggested Tasks</h3>
-        </div>
-        <span id="teacherAccomplishedBadge" class="text-xs font-bold px-3 py-1 rounded-full bg-teal-50 text-teal-900 border border-teal-200 tabular-nums">
-          0 Talks Done
-        </span>
+    <!-- Administrator: Separate Window Launcher for Consolidated Student Status Table -->
+    <section id="adminConsolidatedWindowLauncher" class="hidden bg-white rounded-2xl border border-slate-200 p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div>
+        <span class="text-[11px] font-extrabold uppercase tracking-wider text-teal-700">Administrator • Separate Window View</span>
+        <h3 class="text-base font-extrabold text-slate-900">Consolidated Student Status Table (Learner Well-Being &amp; Direct Parent Call Actions)</h3>
+        <p class="text-xs text-slate-500 mt-0.5">Opens in a dedicated window modal so your main Administrator console stays clean and compact.</p>
       </div>
-
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-        <div id="teacherTalkVisuals" class="lg:col-span-6 p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-3"></div>
-        <div id="teacherSuggestedTasks" class="lg:col-span-6 p-4 rounded-2xl bg-amber-50/50 border border-amber-200 space-y-2.5"></div>
-      </div>
+      <button
+        type="button"
+        onclick="openConsolidatedStatusWindowModal()"
+        class="px-4 py-2.5 rounded-xl bg-teal-700 hover:bg-teal-800 text-white text-xs sm:text-sm font-bold cursor-pointer shrink-0 transition"
+      >
+        Open Status Table Window ↗
+      </button>
     </section>
 
-    <!-- Consolidated Student Status Table (Administrator Only) -->
-    <section id="adminConsolidatedTableSection" class="hidden bg-white rounded-2xl border border-slate-200 p-5 space-y-4">
-      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-100 pb-3">
+    <!-- Administrator Controls: Registered Users Directory & Add User -->
+    <section id="adminUserPanel" class="hidden bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 space-y-5">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-3">
         <div>
-          <span class="text-[11px] font-bold uppercase tracking-wider text-teal-700">Consolidated Student Status Table</span>
-          <h3 class="text-base font-extrabold text-slate-900">Learner Well-Being &amp; Direct Parent Call Actions</h3>
+          <span class="text-[11px] font-extrabold uppercase tracking-wider text-deped-800">Administrator Controls</span>
+          <h3 class="text-base sm:text-lg font-extrabold text-slate-900">Registered Users Directory (Students, Teachers, Guidance &amp; Admins)</h3>
         </div>
-        <button id="loadSamplesBtn" type="button" onclick="seedSampleClassData()" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold cursor-pointer self-start sm:self-auto">
-          Load Samples
-        </button>
-      </div>
-
-      <div class="overflow-x-auto">
-        <table class="w-full text-left border-collapse text-xs">
-          <thead>
-            <tr class="border-b border-slate-200 text-slate-500 uppercase text-[11px]">
-              <th class="py-2.5 pr-3">Learner (LRN)</th>
-              <th class="py-2.5 px-3">Grade / Sex</th>
-              <th class="py-2.5 px-3">Mood &amp; Stressor</th>
-              <th class="py-2.5 px-3">Stress (Pre→Post)</th>
-              <th class="py-2.5 px-3">Tool &amp; Helpful</th>
-              <th class="py-2.5 px-3">Parent / Guardian</th>
-              <th class="py-2.5 pl-3 text-right">Actions</th>
-            </tr>
-          </thead>
-          <tbody id="consolidatedTableBody" class="divide-y divide-slate-100"></tbody>
-        </table>
-      </div>
-    </section>
-
-    <!-- Administrator User Directory Management Panel (Administrator Only) -->
-    <section id="adminUserPanel" class="hidden bg-white rounded-2xl border border-slate-200 p-5 space-y-4">
-      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-100 pb-3">
-        <div>
-          <span class="text-[11px] font-extrabold uppercase tracking-wider text-amber-800">Administrator Controls</span>
-          <h3 class="text-base font-extrabold text-slate-900">Registered Users Directory (Students, Teachers, Guidance &amp; Admins)</h3>
+        <div class="flex items-center gap-2 flex-wrap">
+          <select id="adminUserLevelFilter" onchange="renderAdminUsersTable()" class="px-3 py-1.5 rounded-xl border border-slate-300 bg-white text-xs font-semibold">
+            <option value="ALL">All User Levels</option>
+            <option value="student">Students Only</option>
+            <option value="teacher">Teachers Only</option>
+            <option value="guidance">Guidance Only</option>
+            <option value="admin">Administrators Only</option>
+          </select>
+          <span id="adminUserCountBadge" class="text-xs font-bold px-3 py-1 rounded-full bg-slate-100 text-slate-800 tabular-nums">
+            0 accounts
+          </span>
         </div>
-        <span id="adminUserCountBadge" class="text-xs font-bold px-3 py-1 rounded-full bg-amber-50 text-amber-950 border border-amber-200 tabular-nums">
-          0 accounts
-        </span>
       </div>
 
-      <!-- Add New Account Form (Administrator Only) -->
-      <form id="adminAddUserForm" onsubmit="adminAddUser(event)" class="p-4 rounded-xl bg-amber-50/60 border border-amber-200 space-y-3">
-        <div class="text-xs font-extrabold uppercase tracking-wider text-amber-950">Add New Account</div>
+      <form id="adminAddUserForm" onsubmit="adminAddUser(event)" class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-3">
+        <div class="text-xs font-extrabold uppercase tracking-wider text-deped-950">Add New Account (Student, Teacher, Guidance, or Admin)</div>
         <div class="grid grid-cols-1 sm:grid-cols-4 gap-3">
           <div>
-            <label for="admNewRole" class="block text-xs font-semibold text-slate-700 mb-1">Account Type *</label>
+            <label for="admNewRole" class="block text-xs font-semibold text-slate-700 mb-1">Role / Level *</label>
             <select id="admNewRole" onchange="toggleAdminNewRoleFields()" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs sm:text-sm">
               <option value="student">Student</option>
               <option value="teacher">Teacher</option>
@@ -1367,22 +1343,22 @@
           </div>
         </div>
 
-        <div class="grid grid-cols-1 sm:grid-cols-4 gap-3">
+        <div class="grid grid-cols-1 sm:grid-cols-4 gap-3 items-end">
           <div>
             <label id="admNewExtraLabel" for="admNewExtra" class="block text-xs font-semibold text-slate-700 mb-1">LRN (Optional)</label>
-            <input id="admNewExtra" type="text" placeholder="12-digit LRN or @deped.gov.ph" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs sm:text-sm tabular-nums" />
+            <input id="admNewExtra" type="text" placeholder="12-digit LRN (optional)" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs sm:text-sm" />
           </div>
           <div>
             <label for="admNewUsername" class="block text-xs font-semibold text-slate-700 mb-1">Username *</label>
-            <input id="admNewUsername" type="text" required placeholder="username" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs sm:text-sm" />
+            <input id="admNewUsername" type="text" required placeholder="e.g., sdelacruz11" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs sm:text-sm" />
           </div>
           <div>
             <label for="admNewPassword" class="block text-xs font-semibold text-slate-700 mb-1">Password *</label>
-            <input id="admNewPassword" type="password" required placeholder="Min. 4 chars" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs sm:text-sm" />
+            <input id="admNewPassword" type="password" required placeholder="At least 4 chars" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs sm:text-sm" />
           </div>
-          <div class="flex items-end">
-            <button id="admAddUserBtn" type="submit" class="w-full px-4 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs sm:text-sm font-bold cursor-pointer transition">
-              + Add Account
+          <div>
+            <button type="submit" class="w-full px-4 py-2 rounded-xl bg-deped-900 hover:bg-deped-800 text-white text-xs sm:text-sm font-bold cursor-pointer">
+              + Add User
             </button>
           </div>
         </div>
@@ -1392,49 +1368,186 @@
         <table class="w-full text-left border-collapse text-xs">
           <thead>
             <tr class="border-b border-slate-200 text-slate-500 uppercase text-[11px]">
-              <th class="py-2.5 pr-3">Name &amp; Username</th>
-              <th class="py-2.5 px-3">Role / User Level</th>
-              <th class="py-2.5 px-3">Position / Grade</th>
-              <th class="py-2.5 px-3">DepEd Email / LRN</th>
-              <th class="py-2.5 pl-3 text-right">Action</th>
+              <th class="py-2 pr-3">Name &amp; Username</th>
+              <th class="py-2 px-3">Role / Level</th>
+              <th class="py-2 px-3">Grade / Position</th>
+              <th class="py-2 px-3">LRN / DepEd Email</th>
+              <th class="py-2 pl-3 text-right">Action</th>
             </tr>
           </thead>
           <tbody id="adminUsersTableBody" class="divide-y divide-slate-100"></tbody>
         </table>
       </div>
     </section>
+
+    <!-- Teacher Personal Accomplished Talks & Suggested Tasks Panel (Teacher Role Only) -->
+    <section id="teacherStatsPanel" class="hidden bg-white rounded-2xl border border-slate-200 p-5 space-y-4">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-100 pb-3">
+        <div>
+          <span class="text-[11px] font-extrabold uppercase tracking-wider text-teal-700">My Faculty Well-Being Summary</span>
+          <h3 class="text-base font-extrabold text-slate-900">Accomplished Talks &amp; Suggested Tasks</h3>
+        </div>
+        <span id="teacherAccomplishedBadge" class="text-xs font-bold px-3 py-1 rounded-full bg-teal-50 text-teal-900 border border-teal-200 tabular-nums">
+          0 Talks Done
+        </span>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+        <div id="teacherTalkVisuals" class="lg:col-span-6 p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-3"></div>
+        <div id="teacherSuggestedTasks" class="lg:col-span-6 p-4 rounded-2xl bg-amber-50/50 border border-amber-200 space-y-2.5"></div>
+      </div>
+    </section>
   </main>
 
-  <!-- ==================== FOOTER ==================== -->
-  <footer class="bg-white border-t border-slate-200 mt-auto">
-    <div class="max-w-5xl mx-auto px-4 sm:px-6 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-slate-600">
-      <div><strong class="text-deped-950">KalingaSHS</strong> • DepEd Schools Division of Laguna • District of Pila</div>
-      <div>Pila Senior High School (School ID: 342358) • Brgy. Pinagbayanan, Pila, Laguna • 342358@deped.gov.ph</div>
-    </div>
-  </footer>
-
-  <!-- ==================== EXERCISE POP-UP MODAL ==================== -->
-  <div id="popupModal" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-2xs flex items-center justify-center p-4 overflow-y-auto" role="dialog" aria-modal="true">
-    <div class="bg-white rounded-2xl max-w-xl w-full border border-slate-200 shadow-2xl p-5 sm:p-6 space-y-4 my-6">
+  <!-- ==================== POP-UP EXERCISE MODAL ==================== -->
+  <div id="popupModal" class="hidden fixed inset-0 z-50 bg-slate-950/55 backdrop-blur-2xs flex items-center justify-center p-4" role="dialog" aria-modal="true">
+    <div class="bg-white rounded-2xl max-w-lg w-full border border-slate-200 shadow-2xl p-5 sm:p-6 space-y-4">
       <div class="flex items-start justify-between gap-3 border-b border-slate-100 pb-3">
         <div>
-          <span id="popupTag" class="text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-teal-100 text-teal-900">Calming</span>
-          <h3 id="popupTitle" class="text-lg font-extrabold text-slate-900 mt-1">Exercise Title</h3>
-          <p id="popupDesc" class="text-xs text-slate-500">Guided visual pop-up</p>
+          <span id="popupTag" class="text-[11px] font-extrabold uppercase tracking-wider text-teal-700">Exercise Pop-Up</span>
+          <h3 id="popupTitle" class="text-lg font-extrabold text-slate-900">Exercise Title</h3>
+          <p id="popupDesc" class="text-xs text-slate-500 mt-0.5">Guided steps</p>
         </div>
         <button type="button" onclick="closePopup()" class="text-slate-400 hover:text-slate-700 font-bold text-lg px-2 cursor-pointer">✕</button>
       </div>
-
-      <div id="popupBody" class="rounded-2xl bg-slate-50 border border-slate-200 p-4 space-y-3"></div>
-
-      <div class="flex items-center justify-between gap-3 pt-2 border-t border-slate-100">
+      <div id="popupBody" class="min-h-[160px]"></div>
+      <div class="flex items-center justify-between gap-2 pt-2 border-t border-slate-100">
+        <button type="button" onclick="usePopupExercise()" class="px-4 py-2 rounded-xl bg-teal-700 hover:bg-teal-800 text-white text-xs font-bold cursor-pointer">
+          Mark As Used For Check-In
+        </button>
         <button type="button" onclick="closePopup()" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold cursor-pointer">
           Close
         </button>
-        <button type="button" onclick="usePopupExercise()" class="px-4 py-2 rounded-xl bg-teal-700 hover:bg-teal-800 text-white text-xs font-bold cursor-pointer">
-          Mark Exercise Practiced
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== SEPARATE WINDOW MODAL: CONSOLIDATED STUDENT STATUS TABLE ==================== -->
+  <div id="consolidatedStatusWindowModal" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-2xs flex items-center justify-center p-4 overflow-y-auto" role="dialog" aria-modal="true">
+    <div class="bg-white rounded-2xl max-w-6xl w-full border border-slate-200 shadow-2xl p-5 sm:p-6 space-y-4 my-6 max-h-[90vh] overflow-y-auto">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-3">
+        <div>
+          <span class="text-[11px] font-extrabold uppercase tracking-wider text-teal-700">Consolidated Student Status Table • Separate Window</span>
+          <h3 class="text-lg font-extrabold text-slate-900">Learner Well-Being &amp; Direct Parent Call Actions</h3>
+          <p class="text-xs text-slate-500">Pila Senior High School (School ID: 342358)</p>
+        </div>
+        <div class="flex items-center gap-2 flex-wrap">
+          <button id="loadSamplesBtn" type="button" onclick="seedSampleClassData()" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold cursor-pointer">
+            Load Samples
+          </button>
+          <button type="button" onclick="closeConsolidatedStatusWindowModal()" class="px-3.5 py-1.5 rounded-xl bg-deped-900 hover:bg-deped-800 text-white text-xs font-bold cursor-pointer">
+            Close Window ✕
+          </button>
+        </div>
+      </div>
+
+      <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse text-xs">
+          <thead>
+            <tr class="border-b border-slate-200 text-slate-500 uppercase text-[11px]">
+              <th class="py-2.5 pr-3">Learner (LRN)</th>
+              <th class="py-2.5 px-3">Grade / Sex</th>
+              <th class="py-2.5 px-3">Mood &amp; Stressor</th>
+              <th class="py-2.5 px-3">Stress (Pre→Post)</th>
+              <th class="py-2.5 px-3">Tool &amp; Helpful</th>
+              <th class="py-2.5 px-3">Parent / Guardian</th>
+              <th class="py-2.5 pl-3 text-right">Actions</th>
+            </tr>
+          </thead>
+          <tbody id="consolidatedTableBody" class="divide-y divide-slate-100"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== FORGOT / RESET PASSWORD MODAL (TEACHERS & STUDENTS) ==================== -->
+  <div id="forgotPasswordModal" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-2xs flex items-center justify-center p-4 overflow-y-auto" role="dialog" aria-modal="true">
+    <div class="bg-white rounded-2xl max-w-lg w-full border border-slate-200 shadow-2xl p-5 sm:p-6 space-y-4 my-6">
+      <div class="flex items-start justify-between gap-3 border-b border-slate-100 pb-3">
+        <div>
+          <span class="text-[11px] font-extrabold uppercase tracking-wider text-teal-700">Account Recovery</span>
+          <h3 class="text-lg font-extrabold text-slate-900">Reset Forgotten Password</h3>
+          <p class="text-xs text-slate-500">Faculty/staff receive a reset code via DepEd email; students verify LRN &amp; parent mobile.</p>
+        </div>
+        <button type="button" onclick="closeForgotPasswordModal()" class="text-slate-400 hover:text-slate-700 font-bold text-lg px-2 cursor-pointer">✕</button>
+      </div>
+
+      <div class="grid grid-cols-2 gap-2 p-1 rounded-xl bg-slate-100 border border-slate-200">
+        <button id="resetTabTeacherBtn" type="button" onclick="setResetRoleTab('faculty')" class="py-2 rounded-lg text-xs font-bold bg-white text-deped-950 shadow-2xs cursor-pointer">
+          Teacher / Faculty (@deped.gov.ph)
+        </button>
+        <button id="resetTabStudentBtn" type="button" onclick="setResetRoleTab('student')" class="py-2 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 cursor-pointer">
+          Student (LRN &amp; Parent Mobile)
         </button>
       </div>
+
+      <!-- Faculty / Teacher Password Reset via DepEd Email -->
+      <form id="facultyResetForm" onsubmit="handleFacultyPasswordReset(event)" class="space-y-3 text-xs">
+        <div>
+          <label for="rstFacUsername" class="block font-semibold text-slate-700 mb-1">Account Username *</label>
+          <input id="rstFacUsername" type="text" required placeholder="Your KalingaSHS username" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm" />
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 items-end">
+          <div class="sm:col-span-2">
+            <label for="rstFacEmail" class="block font-semibold text-slate-700 mb-1">Registered DepEd Email (@deped.gov.ph) *</label>
+            <input id="rstFacEmail" type="email" required placeholder="name.surname@deped.gov.ph" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm" />
+          </div>
+          <button id="sendResetCodeBtn" type="button" onclick="sendFacultyResetCode()" class="w-full px-3 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold cursor-pointer">
+            Send Reset Code
+          </button>
+        </div>
+        <p id="rstFacCodeStatus" class="text-[11px] font-semibold text-slate-500"></p>
+        <div>
+          <label for="rstFacCode" class="block font-semibold text-slate-700 mb-1">Reset Code from DepEd Email *</label>
+          <input id="rstFacCode" type="text" required placeholder="e.g., RST-123456" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm font-bold uppercase tracking-wider tabular-nums" />
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="rstFacNewPass" class="block font-semibold text-slate-700 mb-1">New Password *</label>
+            <input id="rstFacNewPass" type="password" required placeholder="At least 4 characters" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm" />
+          </div>
+          <div>
+            <label for="rstFacConfirmPass" class="block font-semibold text-slate-700 mb-1">Confirm New Password *</label>
+            <input id="rstFacConfirmPass" type="password" required placeholder="Re-enter password" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm" />
+          </div>
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeForgotPasswordModal()" class="px-4 py-2 rounded-xl bg-slate-100 text-slate-700 font-semibold cursor-pointer">Cancel</button>
+          <button id="rstFacSubmitBtn" type="submit" class="px-5 py-2 rounded-xl bg-teal-700 hover:bg-teal-800 text-white font-bold cursor-pointer">Update Password</button>
+        </div>
+      </form>
+
+      <!-- Student Password Reset via Username + 12-Digit LRN + Parent Mobile -->
+      <form id="studentResetForm" onsubmit="handleStudentPasswordReset(event)" class="hidden space-y-3 text-xs">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="rstStuUsername" class="block font-semibold text-slate-700 mb-1">Student Username *</label>
+            <input id="rstStuUsername" type="text" required placeholder="Your username" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm" />
+          </div>
+          <div>
+            <label for="rstStuLrn" class="block font-semibold text-slate-700 mb-1">12-Digit LRN *</label>
+            <input id="rstStuLrn" type="text" inputmode="numeric" maxlength="12" required placeholder="12-digit LRN" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm tabular-nums" />
+          </div>
+        </div>
+        <div>
+          <label for="rstStuParentPhone" class="block font-semibold text-slate-700 mb-1">Registered Parent / Guardian Mobile *</label>
+          <input id="rstStuParentPhone" type="text" required placeholder="e.g., 0917-555-0199" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm tabular-nums" />
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="rstStuNewPass" class="block font-semibold text-slate-700 mb-1">New Password *</label>
+            <input id="rstStuNewPass" type="password" required placeholder="At least 4 characters" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm" />
+          </div>
+          <div>
+            <label for="rstStuConfirmPass" class="block font-semibold text-slate-700 mb-1">Confirm New Password *</label>
+            <input id="rstStuConfirmPass" type="password" required placeholder="Re-enter password" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm" />
+          </div>
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeForgotPasswordModal()" class="px-4 py-2 rounded-xl bg-slate-100 text-slate-700 font-semibold cursor-pointer">Cancel</button>
+          <button id="rstStuSubmitBtn" type="submit" class="px-5 py-2 rounded-xl bg-teal-700 hover:bg-teal-800 text-white font-bold cursor-pointer">Reset Student Password</button>
+        </div>
+      </form>
     </div>
   </div>
 
@@ -1658,6 +1771,9 @@
     let signupRole = 'student';
     let issuedTeacherCode = '';
     let issuedTeacherEmail = '';
+    let issuedResetCode = '';
+    let issuedResetEmail = '';
+    let issuedResetUsername = '';
     let chosenMood = 'Anxious';
     let chosenStressor = 'Exams & Quizzes';
     let chosenContactId = '';
@@ -2077,6 +2193,7 @@
       const signupForm = document.getElementById('signupForm');
       const tabLogin = document.getElementById('tabLogin');
       const tabSignup = document.getElementById('tabSignup');
+      if (!loginForm || !signupForm || !tabLogin || !tabSignup) return;
       if (mode === 'login') {
         loginForm.classList.remove('hidden');
         signupForm.classList.add('hidden');
@@ -2481,25 +2598,25 @@
           `${levelLabel} (${currentUser.positionTitle || 'Pila SHS'})${currentUser.depedEmail ? ' • ' + currentUser.depedEmail : ''} • School ID: 342358`;
 
         const adminPanel = document.getElementById('adminUserPanel');
-        const adminTableSec = document.getElementById('adminConsolidatedTableSection');
+        const adminWindowCard = document.getElementById('adminConsolidatedWindowLauncher');
         const teacherStatsSec = document.getElementById('teacherStatsPanel');
         const loadSamplesBtn = document.getElementById('loadSamplesBtn');
 
         if (isAdminUser(currentUser)) {
-          adminPanel.classList.remove('hidden');
-          adminTableSec.classList.remove('hidden');
-          teacherStatsSec.classList.add('hidden');
-          loadSamplesBtn.classList.remove('hidden');
+          if (adminPanel) adminPanel.classList.remove('hidden');
+          if (adminWindowCard) adminWindowCard.classList.remove('hidden');
+          if (teacherStatsSec) teacherStatsSec.classList.add('hidden');
+          if (loadSamplesBtn) loadSamplesBtn.classList.remove('hidden');
         } else if (isTeacherOnlyUser(currentUser)) {
-          adminPanel.classList.add('hidden');
-          adminTableSec.classList.add('hidden');
-          teacherStatsSec.classList.remove('hidden');
-          loadSamplesBtn.classList.add('hidden');
+          if (adminPanel) adminPanel.classList.add('hidden');
+          if (adminWindowCard) adminWindowCard.classList.add('hidden');
+          if (teacherStatsSec) teacherStatsSec.classList.remove('hidden');
+          if (loadSamplesBtn) loadSamplesBtn.classList.add('hidden');
         } else {
-          adminPanel.classList.add('hidden');
-          adminTableSec.classList.add('hidden');
-          teacherStatsSec.classList.add('hidden');
-          loadSamplesBtn.classList.add('hidden');
+          if (adminPanel) adminPanel.classList.add('hidden');
+          if (adminWindowCard) adminWindowCard.classList.add('hidden');
+          if (teacherStatsSec) teacherStatsSec.classList.add('hidden');
+          if (loadSamplesBtn) loadSamplesBtn.classList.add('hidden');
         }
 
         renderNotificationsBell();
@@ -4098,10 +4215,25 @@
     function renderAdminUsersTable() {
       const tbody = document.getElementById('adminUsersTableBody');
       const badge = document.getElementById('adminUserCountBadge');
+      const levelFilter = document.getElementById('adminUserLevelFilter')?.value || 'ALL';
       if (!tbody) return;
-      if (badge) badge.textContent = `${accounts.length} account${accounts.length === 1 ? '' : 's'}`;
 
-      tbody.innerHTML = accounts.map((u) => {
+      const filteredUsers = levelFilter === 'ALL'
+        ? accounts
+        : accounts.filter((u) => String(u.role || '').toLowerCase() === levelFilter);
+
+      if (badge) {
+        badge.textContent = levelFilter === 'ALL'
+          ? `${accounts.length} account${accounts.length === 1 ? '' : 's'}`
+          : `${filteredUsers.length} of ${accounts.length} account${accounts.length === 1 ? '' : 's'}`;
+      }
+
+      if (!filteredUsers.length) {
+        tbody.innerHTML = '<tr><td colspan="5" class="py-5 text-center text-slate-400 text-xs">No users match the selected level filter.</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = filteredUsers.map((u) => {
         const fullName = `${u.firstName}${u.middleName ? ' ' + u.middleName[0] + '.' : ''} ${u.lastName}`;
         const isOwner = Boolean(u.isProjectOwner || String(u.username || '').toLowerCase() === 'daryl.peralta');
         const isSelf = currentUser && String(u.username || '').toLowerCase() === String(currentUser.username || '').toLowerCase();
@@ -4127,88 +4259,203 @@
         `;
       }).join('');
     }
+    function openConsolidatedStatusWindowModal() {
+      renderConsolidatedTable(getFilteredLogs());
+      document.getElementById('consolidatedStatusWindowModal')?.classList.remove('hidden');
+    }
 
-    async function adminRemoveUser(username) {
-      if (!isAdminUser(currentUser)) return;
-      const cleanU = String(username || '').trim().toLowerCase();
-      if (!cleanU || cleanU === 'daryl.peralta' || cleanU === String(currentUser.username || '').toLowerCase()) {
-        showToast('The project owner or currently signed-in Administrator cannot be removed.', 'warn');
+    function closeConsolidatedStatusWindowModal() {
+      document.getElementById('consolidatedStatusWindowModal')?.classList.add('hidden');
+    }
+
+    // ==================== FORGOT / RESET PASSWORD (TEACHERS & STUDENTS) ====================
+    function openForgotPasswordModal() {
+      issuedResetCode = '';
+      issuedResetEmail = '';
+      issuedResetUsername = '';
+      const prefillUser = (document.getElementById('loginUser')?.value || '').trim();
+      const facUser = document.getElementById('rstFacUsername');
+      const stuUser = document.getElementById('rstStuUsername');
+      if (facUser && prefillUser) facUser.value = prefillUser;
+      if (stuUser && prefillUser) stuUser.value = prefillUser;
+      const statusEl = document.getElementById('rstFacCodeStatus');
+      if (statusEl) statusEl.textContent = '';
+      setResetRoleTab('faculty');
+      document.getElementById('forgotPasswordModal')?.classList.remove('hidden');
+    }
+
+    function closeForgotPasswordModal() {
+      document.getElementById('forgotPasswordModal')?.classList.add('hidden');
+    }
+
+    function setResetRoleTab(tab) {
+      const facBtn = document.getElementById('resetTabTeacherBtn');
+      const stuBtn = document.getElementById('resetTabStudentBtn');
+      const facForm = document.getElementById('facultyResetForm');
+      const stuForm = document.getElementById('studentResetForm');
+      if (tab === 'faculty') {
+        facBtn.className = 'py-2 rounded-lg text-xs font-bold bg-white text-deped-950 shadow-2xs cursor-pointer';
+        stuBtn.className = 'py-2 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 cursor-pointer';
+        facForm.classList.remove('hidden');
+        stuForm.classList.add('hidden');
+      } else {
+        stuBtn.className = 'py-2 rounded-lg text-xs font-bold bg-white text-deped-950 shadow-2xs cursor-pointer';
+        facBtn.className = 'py-2 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 cursor-pointer';
+        stuForm.classList.remove('hidden');
+        facForm.classList.add('hidden');
+      }
+    }
+
+    async function sendFacultyResetCode() {
+      const username = (document.getElementById('rstFacUsername')?.value || '').trim().toLowerCase();
+      const email = (document.getElementById('rstFacEmail')?.value || '').trim().toLowerCase();
+      const statusEl = document.getElementById('rstFacCodeStatus');
+      const btn = document.getElementById('sendResetCodeBtn');
+
+      if (!username || !/^[a-z0-9._%+-]+@deped\.gov\.ph$/i.test(email)) {
+        showToast('Please enter your username and registered @deped.gov.ph email address.', 'warn');
         return;
       }
 
-      const targetAcc = accounts.find((a) => String(a.username || '').trim().toLowerCase() === cleanU);
-      const targetFullName = targetAcc
-        ? `${targetAcc.firstName || ''}${targetAcc.middleName ? ' ' + targetAcc.middleName[0] + '.' : ''} ${targetAcc.lastName || ''}`.trim().toLowerCase()
-        : '';
-      const targetSimpleName = targetAcc
-        ? `${targetAcc.firstName || ''} ${targetAcc.lastName || ''}`.trim().toLowerCase()
-        : '';
-      const targetEmail = targetAcc ? String(targetAcc.depedEmail || '').trim().toLowerCase() : '';
+      await pullFromSheetCloud(false);
 
-      deletedAccountUsernames.add(cleanU);
+      const localMatch = accounts.find(
+        (a) =>
+          String(a.username || '').trim().toLowerCase() === username &&
+          String(a.depedEmail || '').trim().toLowerCase() === email &&
+          a.role !== 'student'
+      );
 
-      talkRequests.forEach((r) => {
-        if (!r || r.id === undefined) return;
-        const ownerMatch = String(r.owner || '').trim().toLowerCase() === cleanU;
-        const recUserMatch = String(r.recipientUsername || '').trim().toLowerCase() === cleanU;
-        const recEmailMatch = targetEmail && String(r.recipientEmail || '').trim().toLowerCase() === targetEmail;
-        const recName = String(r.withPerson || '').trim().toLowerCase();
-        const recNameMatch = Boolean(recName && (recName === targetFullName || recName === targetSimpleName));
-        if (ownerMatch || recUserMatch || recEmailMatch || recNameMatch) {
-          deletedRequestIds.add(String(r.id));
+      if (!localMatch) {
+        if (statusEl) {
+          statusEl.textContent = 'No faculty/staff account matched that username and @deped.gov.ph email.';
+          statusEl.className = 'text-[11px] font-bold text-rose-700';
         }
-      });
+        showToast('Username and @deped.gov.ph email did not match a registered faculty account.', 'warn');
+        return;
+      }
 
-      accounts = accounts.filter((a) => String(a.username || '').trim().toLowerCase() !== cleanU);
-      studentLogs = studentLogs.filter((l) => String(l?.owner || '').trim().toLowerCase() !== cleanU);
-      talkRequests = talkRequests.filter((r) => {
-        if (!r) return false;
-        if (deletedRequestIds.has(String(r.id))) return false;
-        const ownerMatch = String(r.owner || '').trim().toLowerCase() === cleanU;
-        const recUserMatch = String(r.recipientUsername || '').trim().toLowerCase() === cleanU;
-        const recEmailMatch = targetEmail && String(r.recipientEmail || '').trim().toLowerCase() === targetEmail;
-        const recName = String(r.withPerson || '').trim().toLowerCase();
-        const recNameMatch = Boolean(recName && (recName === targetFullName || recName === targetSimpleName));
-        return !ownerMatch && !recUserMatch && !recEmailMatch && !recNameMatch;
-      });
-
-      persistData();
-      renderRoster();
-      renderTeacherConsole();
+      if (btn) {
+        btn.disabled = true;
+        btn.textContent = 'Sending...';
+      }
 
       try {
         const resp = await callAppsScript({
-          action: 'deleteAccount',
-          username: cleanU,
-          fullName: targetFullName,
-          simpleName: targetSimpleName,
-          email: targetEmail
+          action: 'sendPasswordResetCode',
+          email,
+          username
         });
-        if (resp && resp.data) {
-          applyCloudSnapshot(resp.data);
+        if (resp && resp.ok && resp.code) {
+          issuedResetCode = String(resp.code).trim().toUpperCase();
+          issuedResetEmail = email;
+          issuedResetUsername = username;
+          if (statusEl) {
+            statusEl.textContent = `✓ Reset code sent to ${email}. Check your inbox or Spam folder.`;
+            statusEl.className = 'text-[11px] font-bold text-emerald-700';
+          }
+          showToast(`Password reset code sent to ${email}.`, 'success');
+        } else {
+          throw new Error((resp && resp.error) || 'Failed to send reset code');
         }
-        await syncTombstonesToCloud();
       } catch (err) {
-        showToast(`Removed locally; will retry deleting "${cleanU}" from Google Sheets on next sync.`, 'warn');
+        if (statusEl) {
+          statusEl.textContent = String(err.message || err);
+          statusEl.className = 'text-[11px] font-bold text-rose-700';
+        }
+        showToast('Could not send reset code. Make sure Code.gs is re-deployed as a new version.', 'warn');
+      } finally {
+        if (btn) {
+          btn.disabled = false;
+          btn.textContent = 'Send Reset Code';
+        }
+      }
+    }
+
+    async function handleFacultyPasswordReset(e) {
+      e.preventDefault();
+      const username = (document.getElementById('rstFacUsername')?.value || '').trim().toLowerCase();
+      const email = (document.getElementById('rstFacEmail')?.value || '').trim().toLowerCase();
+      const code = (document.getElementById('rstFacCode')?.value || '').trim().toUpperCase();
+      const newPass = document.getElementById('rstFacNewPass')?.value || '';
+      const confirmPass = document.getElementById('rstFacConfirmPass')?.value || '';
+
+      if (!issuedResetCode || code !== issuedResetCode || email !== issuedResetEmail || username !== issuedResetUsername) {
+        showToast('Please send and enter the valid password reset code sent to your @deped.gov.ph email.', 'warn');
+        return;
+      }
+      if (newPass.length < 4) {
+        showToast('New password must be at least 4 characters.', 'warn');
+        return;
+      }
+      if (newPass !== confirmPass) {
+        showToast('New password and confirmation do not match.', 'warn');
         return;
       }
 
-      showToast(`Permanently erased account "${cleanU}" and related records from the database.`, 'success');
+      const accIndex = accounts.findIndex(
+        (a) =>
+          String(a.username || '').trim().toLowerCase() === username &&
+          String(a.depedEmail || '').trim().toLowerCase() === email
+      );
+      if (accIndex === -1) {
+        showToast('Account not found.', 'error');
+        return;
+      }
+
+      accounts[accIndex] = { ...accounts[accIndex], password: newPass };
+      persistData();
+      await pushToSheetCloud('accounts', accounts[accIndex]);
+
+      issuedResetCode = '';
+      document.getElementById('facultyResetForm').reset();
+      closeForgotPasswordModal();
+      document.getElementById('loginUser').value = username;
+      document.getElementById('loginPass').value = '';
+      showToast('Password updated! Log in with your new password.', 'success');
     }
 
-    function seedSampleClassData() {
-      if (!isAdminUser(currentUser)) return;
-      const existingIds = new Set(studentLogs.map((x) => x.id));
-      SAMPLE_LOGS.forEach((s) => {
-        if (!existingIds.has(s.id)) {
-          const copy = JSON.parse(JSON.stringify(s));
-          studentLogs.push(copy);
-          pushToSheetCloud('logs', copy);
-        }
+    async function handleStudentPasswordReset(e) {
+      e.preventDefault();
+      const username = (document.getElementById('rstStuUsername')?.value || '').trim().toLowerCase();
+      const lrn = (document.getElementById('rstStuLrn')?.value || '').trim();
+      const parentPhone = (document.getElementById('rstStuParentPhone')?.value || '').trim().replace(/[^+\d]/g, '');
+      const newPass = document.getElementById('rstStuNewPass')?.value || '';
+      const confirmPass = document.getElementById('rstStuConfirmPass')?.value || '';
+
+      if (newPass.length < 4) {
+        showToast('New password must be at least 4 characters.', 'warn');
+        return;
+      }
+      if (newPass !== confirmPass) {
+        showToast('New password and confirmation do not match.', 'warn');
+        return;
+      }
+
+      await pullFromSheetCloud(false);
+
+      const accIndex = accounts.findIndex((a) => {
+        if (a.role !== 'student') return false;
+        const uMatch = String(a.username || '').trim().toLowerCase() === username;
+        const lrnMatch = String(a.lrn || '').trim() === lrn;
+        const phoneMatch = String(a.parentPhone || '').trim().replace(/[^+\d]/g, '') === parentPhone;
+        return uMatch && lrnMatch && (!parentPhone || phoneMatch);
       });
+
+      if (accIndex === -1) {
+        showToast('Student verification failed. Please check your Username, 12-Digit LRN, and Parent/Guardian Mobile.', 'warn');
+        return;
+      }
+
+      accounts[accIndex] = { ...accounts[accIndex], password: newPass };
       persistData();
-      renderTeacherConsole();
-      showToast('Loaded sample Pila SHS learner records.', 'success');
+      await pushToSheetCloud('accounts', accounts[accIndex]);
+
+      document.getElementById('studentResetForm').reset();
+      closeForgotPasswordModal();
+      document.getElementById('loginUser').value = username;
+      document.getElementById('loginPass').value = '';
+      showToast('Student password reset! You can now log in with your new password.', 'success');
     }
 
     // ==================== FULL CONSOLIDATED REPORT MODAL ====================
