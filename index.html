@@ -1432,9 +1432,6 @@
           <p class="text-xs text-slate-500">Pila Senior High School (School ID: 342358)</p>
         </div>
         <div class="flex items-center gap-2 flex-wrap">
-          <button id="loadSamplesBtn" type="button" onclick="seedSampleClassData()" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold cursor-pointer">
-            Load Samples
-          </button>
           <button type="button" onclick="closeConsolidatedStatusWindowModal()" class="px-3.5 py-1.5 rounded-xl bg-deped-900 hover:bg-deped-800 text-white text-xs font-bold cursor-pointer">
             Close Window ✕
           </button>
@@ -1690,7 +1687,7 @@
     const DELETED_ACCOUNTS_KEY = 'kalingashs_deleted_accounts_v1';
     const NOTIF_READ_KEY = 'kalingashs_read_notifs_v1';
 
-    // Connected to the Google Apps Script Web App deployed under kalingashs@gmail.com
+    // Google Apps Script Web App endpoint
     const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwf1IRYzvEGZbAS9XQAHWwi8S9QsP-o1zlyT1XnB--9DDrvk9aozxb2p-JNkX-grS_qJw/exec';
 
     // Project owner authorization key for Administrator / Guidance Counselor/Designate sign-up
@@ -1716,47 +1713,6 @@
         adminApproved: true,
         username: 'daryl.peralta',
         password: 'admin342358'
-      }
-    ];
-
-    const SAMPLE_LOGS = [
-      {
-        id: 1001,
-        owner: 'student_demo',
-        studentName: 'Andrea M. Dela Cruz',
-        lrn: '108234120118',
-        gradeLevel: 'Grade 12',
-        sex: 'Female',
-        parentName: 'Maricel M. Dela Cruz',
-        parentPhone: '0917-582-4410',
-        dateISO: '2026-12-01',
-        time: '08:45 AM',
-        mood: 'Overwhelmed',
-        stressor: 'Performance Tasks',
-        energy: 2,
-        preStress: 4,
-        postStress: 2,
-        tool: 'Box Breathing (4-4-4-4)',
-        helpful: 'Yes'
-      },
-      {
-        id: 1002,
-        owner: 'carl_santos11',
-        studentName: 'Carl Andrei L. Santos',
-        lrn: '108234110045',
-        gradeLevel: 'Grade 11',
-        sex: 'Male',
-        parentName: 'Roberto L. Santos',
-        parentPhone: '0918-440-1122',
-        dateISO: '2026-12-01',
-        time: '09:15 AM',
-        mood: 'Anxious',
-        stressor: 'Exams & Quizzes',
-        energy: 2,
-        preStress: 4,
-        postStress: 3,
-        tool: '5-4-3-2-1 Grounding',
-        helpful: 'Yes'
       }
     ];
 
@@ -1792,6 +1748,7 @@
     let lastSyncedLabel = 'Not synced yet';
     let sheetPollTimer = null;
     let toastTimeout = null;
+    let isSyncInFlight = false;
 
     let signupRole = 'student';
     let issuedTeacherCode = '';
@@ -1903,7 +1860,7 @@
         const savedReqs = JSON.parse(localStorage.getItem(REQUESTS_KEY)) || [];
         talkRequests = Array.isArray(savedReqs)
           ? savedReqs.filter((r) => {
-              if (!r || deletedRequestIds.has(String(r.id))) return false;
+              if (!r || deletedRequestIds.has(String(r.id).trim())) return false;
               const ownerDel = deletedAccountUsernames.has(String(r.owner || '').trim().toLowerCase());
               const recDel = deletedAccountUsernames.has(String(r.recipientUsername || '').trim().toLowerCase());
               return !ownerDel && !recDel;
@@ -2074,18 +2031,20 @@
         if (Array.isArray(payload.requests)) {
           const byId = new Map();
           talkRequests.forEach((r) => {
+            const rid = String(r?.id ?? '').trim();
             const ownerDel = deletedAccountUsernames.has(String(r?.owner || '').trim().toLowerCase());
             const recDel = deletedAccountUsernames.has(String(r?.recipientUsername || '').trim().toLowerCase());
-            if (!deletedRequestIds.has(String(r.id)) && !ownerDel && !recDel) {
-              byId.set(String(r.id), r);
+            if (rid && !deletedRequestIds.has(rid) && !ownerDel && !recDel) {
+              byId.set(rid, r);
             }
           });
           payload.requests.forEach((r) => {
-            if (!r || r.id === undefined || deletedRequestIds.has(String(r.id))) return;
+            const rid = String(r?.id ?? '').trim();
+            if (!r || !rid || deletedRequestIds.has(rid)) return;
             const ownerDel = deletedAccountUsernames.has(String(r.owner || '').trim().toLowerCase());
             const recDel = deletedAccountUsernames.has(String(r.recipientUsername || '').trim().toLowerCase());
             if (!ownerDel && !recDel) {
-              byId.set(String(r.id), r);
+              byId.set(rid, r);
             }
           });
           talkRequests = Array.from(byId.values()).sort((a, b) => Number(b.id || 0) - Number(a.id || 0));
@@ -2116,6 +2075,8 @@
 
     async function pullFromSheetCloud(showFeedback = false) {
       if (!APPS_SCRIPT_URL) return false;
+      if (isSyncInFlight && !showFeedback) return false;
+      isSyncInFlight = true;
       try {
         const data = await callAppsScript({
           action: 'pull',
@@ -2132,11 +2093,14 @@
         setSyncStatusText('Using local/cached data — check Google Apps Script Web App access ("Anyone")');
         if (showFeedback) showToast('Could not reach Google Sheets yet.', 'warn');
         return false;
+      } finally {
+        isSyncInFlight = false;
       }
     }
 
     async function pushToSheetCloud(collectionName, record) {
       if (!APPS_SCRIPT_URL) return false;
+      isSyncInFlight = true;
       try {
         const data = await callAppsScript({
           action: 'upsert',
@@ -2149,26 +2113,32 @@
         return true;
       } catch (err) {
         return false;
+      } finally {
+        isSyncInFlight = false;
       }
     }
 
     async function deleteRecordOnCloud(collectionName, idVal) {
       if (!APPS_SCRIPT_URL || !idVal) return false;
+      isSyncInFlight = true;
       try {
         const data = await callAppsScript({
           action: 'deleteRecord',
           collection: collectionName,
-          id: String(idVal)
+          id: String(idVal).trim()
         });
         if (data && data.data) applyCloudSnapshot(data.data);
         return true;
       } catch (err) {
         return false;
+      } finally {
+        isSyncInFlight = false;
       }
     }
 
     async function syncTombstonesToCloud() {
       if (!APPS_SCRIPT_URL) return;
+      isSyncInFlight = true;
       try {
         const deletedAccountsList = Array.from(deletedAccountUsernames);
         const deletedReqsList = Array.from(deletedRequestIds);
@@ -2180,6 +2150,9 @@
         });
         if (data && data.data) applyCloudSnapshot(data.data);
       } catch (err) {}
+      finally {
+        isSyncInFlight = false;
+      }
     }
 
     function handleQuickNicknameStart(e) {
@@ -2467,6 +2440,8 @@
           };
         }
 
+        const userKey = String(currentUser.username || '').trim().toLowerCase();
+        deletedAccountUsernames.delete(userKey);
         accounts.push(currentUser);
         persistData();
         await pushToSheetCloud('accounts', currentUser);
@@ -2625,23 +2600,19 @@
         const adminPanel = document.getElementById('adminUserPanel');
         const adminWindowCard = document.getElementById('adminConsolidatedWindowLauncher');
         const teacherStatsSec = document.getElementById('teacherStatsPanel');
-        const loadSamplesBtn = document.getElementById('loadSamplesBtn');
 
         if (isAdminUser(currentUser)) {
           if (adminPanel) adminPanel.classList.remove('hidden');
           if (adminWindowCard) adminWindowCard.classList.remove('hidden');
           if (teacherStatsSec) teacherStatsSec.classList.add('hidden');
-          if (loadSamplesBtn) loadSamplesBtn.classList.remove('hidden');
         } else if (isTeacherOnlyUser(currentUser)) {
           if (adminPanel) adminPanel.classList.add('hidden');
           if (adminWindowCard) adminWindowCard.classList.add('hidden');
           if (teacherStatsSec) teacherStatsSec.classList.remove('hidden');
-          if (loadSamplesBtn) loadSamplesBtn.classList.add('hidden');
         } else {
           if (adminPanel) adminPanel.classList.add('hidden');
           if (adminWindowCard) adminWindowCard.classList.add('hidden');
           if (teacherStatsSec) teacherStatsSec.classList.add('hidden');
-          if (loadSamplesBtn) loadSamplesBtn.classList.add('hidden');
         }
 
         renderNotificationsBell();
@@ -3605,8 +3576,9 @@
       const truth = document.getElementById('truthBox').value.trim();
       const shareTruth = Boolean(document.getElementById('shareTruthCheck')?.checked);
 
+      const reqId = String(Date.now());
       const reqItem = {
-        id: Date.now(),
+        id: reqId,
         owner: currentUser.username,
         studentName: `${currentUser.firstName} ${currentUser.lastName}`,
         lrn: currentUser.lrn || '',
@@ -3622,6 +3594,7 @@
         caseStatus: 'Pending'
       };
 
+      deletedRequestIds.delete(reqId);
       talkRequests.unshift(reqItem);
       persistData();
       document.getElementById('talkNote').value = '';
@@ -3909,7 +3882,7 @@
         : '';
 
       const deleteBtn = allowDelete && isDoneOrDeclined
-        ? `<button type="button" onclick="deleteTalkRequest(${r.id})" class="px-2.5 py-1 rounded-lg bg-rose-600 hover:bg-rose-700 text-white font-bold cursor-pointer">Delete</button>`
+        ? `<button type="button" onclick="deleteTalkRequest('${escapeHtml(String(r.id))}')" class="px-2.5 py-1 rounded-lg bg-rose-600 hover:bg-rose-700 text-white font-bold cursor-pointer">Delete</button>`
         : '';
 
       return `
@@ -3925,9 +3898,9 @@
             ${sharedBlock}
           </div>
           <div class="flex items-center justify-end gap-1.5 flex-wrap pt-2 border-t border-slate-200/80">
-            <button type="button" onclick="updateTalkRequestStatus(${r.id}, 'Accepted')" class="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold cursor-pointer">Accept</button>
-            <button type="button" onclick="updateTalkRequestStatus(${r.id}, 'Declined')" class="px-2.5 py-1 rounded-lg bg-white hover:bg-rose-50 text-rose-700 border border-rose-300 font-bold cursor-pointer">Decline</button>
-            <button type="button" onclick="updateTalkRequestStatus(${r.id}, 'Talk Done')" class="px-2.5 py-1 rounded-lg bg-teal-700 hover:bg-teal-800 text-white font-bold cursor-pointer">Talk Done</button>
+            <button type="button" onclick="updateTalkRequestStatus('${escapeHtml(String(r.id))}', 'Accepted')" class="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold cursor-pointer">Accept</button>
+            <button type="button" onclick="updateTalkRequestStatus('${escapeHtml(String(r.id))}', 'Declined')" class="px-2.5 py-1 rounded-lg bg-white hover:bg-rose-50 text-rose-700 border border-rose-300 font-bold cursor-pointer">Decline</button>
+            <button type="button" onclick="updateTalkRequestStatus('${escapeHtml(String(r.id))}', 'Talk Done')" class="px-2.5 py-1 rounded-lg bg-teal-700 hover:bg-teal-800 text-white font-bold cursor-pointer">Talk Done</button>
             ${deleteBtn}
           </div>
         </div>
@@ -3994,7 +3967,8 @@
 
     async function deleteTalkRequest(reqId) {
       if (!isTeacherOnlyUser(currentUser) && !isAdminUser(currentUser)) return;
-      const target = talkRequests.find((item) => String(item.id) === String(reqId));
+      const cleanId = String(reqId || '').trim();
+      const target = talkRequests.find((item) => String(item.id).trim() === cleanId);
       if (!target) return;
       const st = target.caseStatus || '';
       if (st !== 'Talk Done' && st !== 'Declined' && !isAdminUser(currentUser)) {
@@ -4002,11 +3976,11 @@
         return;
       }
 
-      deletedRequestIds.add(String(reqId));
-      talkRequests = talkRequests.filter((item) => String(item.id) !== String(reqId));
+      deletedRequestIds.add(cleanId);
+      talkRequests = talkRequests.filter((item) => String(item.id).trim() !== cleanId);
       persistData();
       renderTeacherConsole();
-      await deleteRecordOnCloud('requests', reqId);
+      await deleteRecordOnCloud('requests', cleanId);
       await syncTombstonesToCloud();
       showToast('Deleted talk request permanently.', 'success');
     }
@@ -4333,6 +4307,8 @@
         };
       }
 
+      const userKey = String(newAcc.username || '').trim().toLowerCase();
+      deletedAccountUsernames.delete(userKey);
       accounts.push(newAcc);
       persistData();
       document.getElementById('adminAddUserForm').reset();
@@ -4341,6 +4317,68 @@
       renderTeacherConsole();
       await pushToSheetCloud('accounts', newAcc);
       showToast(`Added ${role} account "${username}".`, 'success');
+    }
+
+    async function adminRemoveUser(targetUsername) {
+      if (!isAdminUser(currentUser)) return;
+      const cleanUser = String(targetUsername || '').trim().toLowerCase();
+      if (!cleanUser || cleanUser === 'daryl.peralta') {
+        showToast('Project Owner account cannot be removed.', 'warn');
+        return;
+      }
+      if (currentUser && String(currentUser.username || '').trim().toLowerCase() === cleanUser) {
+        showToast('You cannot remove your currently active session account.', 'warn');
+        return;
+      }
+
+      const targetAcc = accounts.find((u) => String(u.username || '').trim().toLowerCase() === cleanUser);
+      const fullName = targetAcc
+        ? `${targetAcc.firstName}${targetAcc.middleName ? ' ' + targetAcc.middleName[0] + '.' : ''} ${targetAcc.lastName}`.trim()
+        : '';
+      const simpleName = targetAcc ? `${targetAcc.firstName} ${targetAcc.lastName}`.trim() : '';
+      const email = targetAcc ? String(targetAcc.depedEmail || '').trim().toLowerCase() : '';
+
+      deletedAccountUsernames.add(cleanUser);
+      talkRequests
+        .filter((r) => {
+          const ownerMatch = String(r.owner || '').trim().toLowerCase() === cleanUser;
+          const recMatch = String(r.recipientUsername || '').trim().toLowerCase() === cleanUser;
+          const emailMatch = email && String(r.recipientEmail || '').trim().toLowerCase() === email;
+          const withPerson = String(r.withPerson || '').trim().toLowerCase();
+          const nameMatch = Boolean(withPerson && ((fullName && withPerson === fullName.toLowerCase()) || (simpleName && withPerson === simpleName.toLowerCase())));
+          return ownerMatch || recMatch || emailMatch || nameMatch;
+        })
+        .forEach((r) => deletedRequestIds.add(String(r.id).trim()));
+
+      accounts = accounts.filter((u) => String(u.username || '').trim().toLowerCase() !== cleanUser);
+      studentLogs = studentLogs.filter((l) => String(l.owner || '').trim().toLowerCase() !== cleanUser);
+      talkRequests = talkRequests.filter((r) => {
+        const ownerMatch = String(r.owner || '').trim().toLowerCase() === cleanUser;
+        const recMatch = String(r.recipientUsername || '').trim().toLowerCase() === cleanUser;
+        const emailMatch = email && String(r.recipientEmail || '').trim().toLowerCase() === email;
+        const withPerson = String(r.withPerson || '').trim().toLowerCase();
+        const nameMatch = Boolean(withPerson && ((fullName && withPerson === fullName.toLowerCase()) || (simpleName && withPerson === simpleName.toLowerCase())));
+        return !ownerMatch && !recMatch && !emailMatch && !nameMatch;
+      });
+
+      persistData();
+      renderRoster();
+      renderTeacherConsole();
+
+      try {
+        const resp = await callAppsScript({
+          action: 'deleteAccount',
+          username: cleanUser,
+          fullName,
+          simpleName,
+          email
+        });
+        if (resp && resp.data) applyCloudSnapshot(resp.data);
+      } catch (err) {
+        await deleteRecordOnCloud('accounts', cleanUser);
+      }
+
+      showToast(`Removed account "@${cleanUser}".`, 'success');
     }
 
     function renderAdminUsersTable() {
