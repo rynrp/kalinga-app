@@ -699,10 +699,21 @@
           </div>
         </div>
 
-        <!-- Stressor Chips -->
+        <!-- Stressor Chips + Others Custom Input -->
         <div>
           <span class="block text-xs font-semibold text-slate-700 mb-2">What is adding pressure? (Tap one)</span>
           <div id="stressorChips" class="flex flex-wrap gap-2"></div>
+          <div id="customStressorWrap" class="hidden mt-2.5">
+            <label for="customStressorInput" class="block text-[11px] font-semibold text-slate-600 mb-1">Specify what is adding pressure *</label>
+            <input
+              id="customStressorInput"
+              type="text"
+              maxlength="100"
+              oninput="refreshStatus()"
+              placeholder="Write what is adding pressure that isn't on the list..."
+              class="w-full px-3.5 py-2 rounded-xl border border-slate-300 bg-white text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-teal-600"
+            />
+          </div>
         </div>
 
         <!-- "Tell Your Truth" Safe Space -->
@@ -1032,6 +1043,13 @@
         <div>
           <label for="talkNote" class="block text-xs font-semibold text-slate-700 mb-1">What would you like help with? (Optional)</label>
           <input id="talkNote" type="text" oninput="syncEmailLink()" placeholder="e.g., Feeling overwhelmed with requirements and need advice" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs sm:text-sm" />
+        </div>
+
+        <div id="heeadsssReadyBanner" class="hidden p-3 rounded-xl bg-teal-50 border border-teal-200 text-xs flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <span class="font-semibold text-teal-950">✓ Rapid HEEADSSS &amp; Talk Consent completed for this request.</span>
+          <button type="button" onclick="openRapidHeeadsssModal()" class="text-xs font-bold text-teal-800 underline cursor-pointer self-start sm:self-center">
+            Review / Edit Rapid HEEADSSS
+          </button>
         </div>
 
         <div class="flex justify-end">
@@ -1651,6 +1669,115 @@
     </div>
   </div>
 
+  <!-- ==================== RAPID HEEADSSS & PRE-SUBMIT CONSENT MODAL ==================== -->
+  <div id="rapidHeeadsssModal" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-2xs flex items-center justify-center p-4 overflow-y-auto" role="dialog" aria-modal="true">
+    <div class="bg-white rounded-2xl max-w-2xl w-full border border-slate-200 shadow-2xl p-5 sm:p-6 space-y-4 my-6 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-start justify-between gap-3 border-b border-slate-100 pb-3">
+        <div>
+          <span class="text-[11px] font-extrabold uppercase tracking-wider text-teal-700">Pre-Talk Screening • KalingaSHS</span>
+          <h3 class="text-lg font-extrabold text-slate-900">Rapid HEEADSSS Check</h3>
+          <p id="rhStepSubtitle" class="text-xs text-slate-500 mt-0.5">Step 1 of 3 • Explainer</p>
+        </div>
+        <button type="button" onclick="closeRapidHeeadsssModal()" class="text-slate-400 hover:text-slate-700 font-bold text-lg px-2 cursor-pointer">✕</button>
+      </div>
+
+      <!-- Step 1: Explainer -->
+      <div id="rhExplainerStep" class="space-y-4 text-xs sm:text-sm text-slate-700 leading-relaxed">
+        <div class="p-4 rounded-2xl bg-teal-50/80 border border-teal-200 space-y-2.5">
+          <div class="text-xs font-extrabold uppercase tracking-wider text-teal-900">Bakit Kailangan Sagutan ang Rapid HEEADSSS Bago Mag-Schedule ng Talk?</div>
+          <p>
+            Ang <strong>Rapid HEEADSSS</strong> ay maikling gabay na tanong upang matulungan ang iyong napiling teacher o guidance designate na maunawaan nang mas maaga kung anong uri ng suporta ang kailangan mo bago ang inyong pag-uusap.
+          </p>
+          <ul class="list-disc pl-5 space-y-1.5 text-xs text-slate-700">
+            <li><strong>Confidential &amp; Non-Graded:</strong> Walang kinalaman sa grado o marka ang iyong mga sagot.</li>
+            <li><strong>Tapat na Pagsagot:</strong> Sagutin nang tapat ang 12 tanong (<em>Hindi</em> o <em>Oo</em>).</li>
+            <li><strong>Mas Malalim na Suporta (Comprehensive HEEADSSS):</strong> Kung may maselan o mabigat na sitwasyon, maaaring gamitin ng guro/guidance ang mas detalyadong <em>Comprehensive HEEADSSS</em> sa inyong pag-uusap upang mas mabigyan ka ng angkop na gabay o referral.</li>
+          </ul>
+        </div>
+        <div class="flex items-center justify-end gap-2 pt-1">
+          <button type="button" onclick="closeRapidHeeadsssModal()" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold cursor-pointer">Cancel</button>
+          <button type="button" onclick="proceedToRapidQuestions()" class="px-5 py-2.5 rounded-xl bg-teal-700 hover:bg-teal-800 text-white text-xs font-bold cursor-pointer">
+            Magpatuloy sa Rapid HEEADSSS →
+          </button>
+        </div>
+      </div>
+
+      <!-- Step 2: 12-Item Rapid HEEADSSS Questionnaire -->
+      <form id="rhQuestionnaireStep" onsubmit="handleRapidQuestionnaireSubmit(event)" class="hidden space-y-3.5 text-xs">
+        <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 leading-relaxed">
+          <div class="font-extrabold text-deped-950">PANUTO: Sagutin nang TAPAT ang mga sumusunod na katanungan.</div>
+          <div class="text-teal-800 font-semibold mt-0.5">Ang mga sagot ay CONFIDENTIAL.</div>
+        </div>
+
+        <div id="rhItemsContainer" class="space-y-2.5"></div>
+
+        <div class="flex items-center justify-between gap-2 pt-2 border-t border-slate-100">
+          <button type="button" onclick="showRapidExplainer()" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold cursor-pointer">
+            ← Explainer
+          </button>
+          <button type="submit" class="px-5 py-2.5 rounded-xl bg-teal-700 hover:bg-teal-800 text-white font-bold cursor-pointer">
+            Isumite ang Rapid HEEADSSS →
+          </button>
+        </div>
+      </form>
+
+      <!-- Step 3: Post-Questionnaire Student Consent Before Submitting Talk Request -->
+      <div id="rhConsentStep" class="hidden space-y-4 text-xs">
+        <div class="p-4 rounded-2xl bg-indigo-50/70 border border-indigo-200 space-y-2.5 leading-relaxed">
+          <div class="text-xs font-extrabold uppercase tracking-wider text-indigo-950">Pahintulot Bago Ipadala ang Talk Request (Consent Form)</div>
+          <p class="text-slate-700">
+            Bago maipadala ang iyong talk request sa napiling teacher o guidance designate, pakibasa at lagyan ng tsek ang mga sumusunod na pahintulot:
+          </p>
+          <label class="flex items-start gap-2.5 p-2.5 rounded-xl bg-white border border-indigo-200 cursor-pointer">
+            <input id="rhConsentForwardCheck" type="checkbox" class="mt-0.5 rounded accent-teal-700 cursor-pointer" />
+            <span>
+              <strong>1. Pagbabahagi ng Rapid HEEADSSS:</strong> Pumapayag ako na maipasa ang aking mga sagot sa Rapid HEEADSSS sa napili kong teacher o guidance designate para sa layunin ng pag-alalay at pag-uusap.
+            </span>
+          </label>
+          <label class="flex items-start gap-2.5 p-2.5 rounded-xl bg-white border border-indigo-200 cursor-pointer">
+            <input id="rhConsentSafetyCheck" type="checkbox" class="mt-0.5 rounded accent-teal-700 cursor-pointer" />
+            <span>
+              <strong>2. Suporta at Pangangalaga sa Kaligtasan:</strong> Nauunawaan ko na kung may mabigat o kritikal na sitwasyon (gaya ng pananakit, panganib sa sarili, o pamimilit), maaaring magrekomenda ng mas malalim na <em>Comprehensive HEEADSSS</em> o gabay mula sa Guidance / kinauukulan alinsunod sa pangangalaga sa aking kaligtasan at RA 10173.
+            </span>
+          </label>
+        </div>
+
+        <div class="flex items-center justify-between gap-2 pt-1">
+          <button type="button" onclick="backToRapidQuestions()" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold cursor-pointer">
+            ← Balikan ang Sagot
+          </button>
+          <button type="button" onclick="finalizeRapidConsentAndSubmit()" class="px-5 py-2.5 rounded-xl bg-deped-900 hover:bg-deped-800 text-white font-bold cursor-pointer">
+            Sumang-ayon at Ipadala ang Talk Request ✓
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== TEACHER RAPID & COMPREHENSIVE HEEADSSS REVIEW MODAL ==================== -->
+  <div id="teacherHeeadsssModal" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-2xs flex items-center justify-center p-4 overflow-y-auto" role="dialog" aria-modal="true">
+    <div class="bg-white rounded-2xl max-w-2xl w-full border border-slate-200 shadow-2xl p-5 sm:p-6 space-y-4 my-6 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-start justify-between gap-3 border-b border-slate-100 pb-3">
+        <div>
+          <span class="text-[11px] font-extrabold uppercase tracking-wider text-deped-800">Teacher / Guidance Screening Review</span>
+          <h3 id="thModalTitle" class="text-lg font-extrabold text-slate-900">Rapid HEEADSSS Responses</h3>
+          <p id="thModalSubtitle" class="text-xs text-slate-500 mt-0.5"></p>
+        </div>
+        <button type="button" onclick="closeTeacherHeeadsssModal()" class="text-slate-400 hover:text-slate-700 font-bold text-lg px-2 cursor-pointer">✕</button>
+      </div>
+
+      <div id="thCriticalAlertBox" class="hidden"></div>
+      <div id="thAnswersList" class="space-y-2 text-xs"></div>
+      <div id="thComprehensiveGuideBox" class="hidden p-4 rounded-2xl bg-amber-50 border border-amber-300 space-y-2.5 text-xs"></div>
+
+      <div class="flex justify-end pt-2 border-t border-slate-100">
+        <button type="button" onclick="closeTeacherHeeadsssModal()" class="px-4 py-2 rounded-xl bg-deped-900 hover:bg-deped-800 text-white text-xs font-bold cursor-pointer">
+          Close Review
+        </button>
+      </div>
+    </div>
+  </div>
+
   <!-- ==================== NOTIFICATION DETAIL POP-UP MODAL ==================== -->
   <div id="notifDetailModal" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-2xs flex items-center justify-center p-4" role="dialog" aria-modal="true">
     <div class="bg-white rounded-2xl max-w-md w-full border border-slate-200 shadow-2xl p-5 sm:p-6 space-y-4">
@@ -1671,6 +1798,52 @@
       <div class="flex justify-end pt-1">
         <button type="button" onclick="closeNotificationDetailModal()" class="px-4 py-2 rounded-xl bg-deped-900 hover:bg-deped-800 text-white text-xs font-bold cursor-pointer">
           Close
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== STUDENT LOGIN CONSENT & PRIVACY POP-UP MODAL ==================== -->
+  <div id="studentConsentModal" class="hidden fixed inset-0 z-50 bg-slate-950/65 backdrop-blur-2xs flex items-center justify-center p-4 overflow-y-auto" role="dialog" aria-modal="true">
+    <div class="bg-white rounded-2xl max-w-lg w-full border border-slate-200 shadow-2xl p-5 sm:p-6 space-y-4 my-6">
+      <div class="border-b border-slate-100 pb-3">
+        <span class="text-[11px] font-extrabold uppercase tracking-wider text-teal-700">RA 10173 Data Privacy &amp; Learner Assent</span>
+        <h3 class="text-lg font-extrabold text-slate-900 mt-0.5">Student Well-Being Check-In Consent</h3>
+        <p class="text-xs text-slate-500 mt-0.5">Pila Senior High School (School ID: 342358)</p>
+      </div>
+
+      <div class="space-y-2.5 text-xs text-slate-700 bg-teal-50/60 border border-teal-200 rounded-xl p-4 leading-relaxed">
+        <p>
+          Welcome to <strong>KalingaSHS</strong>. Before you enter the Student Console, please review and agree to the following:
+        </p>
+        <ul class="list-disc pl-4 space-y-1.5">
+          <li><strong>Voluntary &amp; Non-Graded:</strong> Your mood, stress, and well-being check-ins are completely voluntary and will never affect your academic grades.</li>
+          <li><strong>Privacy &amp; Confidentiality (RA 10173):</strong> Your private <em>"Tell Your Truth"</em> notes stay hidden unless you explicitly choose to share them when submitting a talk request.</li>
+          <li><strong>Safety &amp; Human Support:</strong> If you request a talk or if serious safety concerns arise, authorized Pila SHS Guidance Designates or advisers may reach out to support you.</li>
+        </ul>
+      </div>
+
+      <label class="flex items-start gap-2.5 p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-800 cursor-pointer">
+        <input id="studentConsentCheckbox" type="checkbox" class="mt-0.5 rounded accent-teal-700 cursor-pointer" />
+        <span>
+          I have read and understood the statements above, and I voluntarily agree to proceed with my KalingaSHS well-being check-in.
+        </span>
+      </label>
+
+      <div class="flex items-center justify-end gap-2 pt-1">
+        <button
+          type="button"
+          onclick="declineStudentConsent()"
+          class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold cursor-pointer"
+        >
+          Cancel
+        </button>
+        <button
+          type="button"
+          onclick="acceptStudentConsent()"
+          class="px-5 py-2 rounded-xl bg-teal-700 hover:bg-teal-800 text-white text-xs font-bold cursor-pointer"
+        >
+          I Agree &amp; Continue →
         </button>
       </div>
     </div>
@@ -1734,7 +1907,8 @@
       'Peer / Friends',
       'Family / Home',
       'College / Future',
-      'Lack of Sleep'
+      'Lack of Sleep',
+      'Others'
     ];
 
     let accounts = [];
@@ -1758,9 +1932,33 @@
     let issuedResetUsername = '';
     let chosenMood = 'Anxious';
     let chosenStressor = 'Exams & Quizzes';
+    let pendingConsentStudent = null;
     let chosenContactId = '';
     let selectedHelpful = 'Yes';
     let studentAnonMode = false;
+    let pendingTalkFormDraft = null;
+    let completedRapidHeeadsss = null;
+
+    const RAPID_HEEADSSS_ITEMS = [
+      { num: 1, text: 'Ikaw ba ay nakaranas ng pananakit o pananakot sa inyong tahanan/bahay?', critical: true },
+      { num: 2, text: 'May mga pagkakataon ba na pinag-isipan mong maglayas o umalis ng inyong bahay?', critical: false },
+      { num: 3, text: 'Nakaranas ka ba ng bullying, pananakit o pananakot sa paaralan?', critical: false },
+      { num: 4, text: 'May pagkakataon ba na seryoso mong naisip na wakasan ang iyong buhay?', critical: true },
+      { num: 5, text: 'Naninigarilyo ka ba o gumagamit ng vape?', critical: false },
+      { num: 6, text: 'Umiinom ka ba ng alak?', critical: false },
+      { num: 7, text: 'Nakakita ka na ba ng mga ipinagbabawal na “gamot” o drugs?', critical: false },
+      { num: 8, text: 'Ikaw ba ay nakaranas ng magka-boyfriend/girlfriend?', critical: false },
+      { num: 9, text: 'Ikaw ba ay nakaranas ng makigpag sex o makipagtalik?', critical: false, hasFollowUp: true },
+      { num: 10, text: 'Nakaranas ka ba na ikaw ay pinilit makipag sex?', critical: true },
+      { num: 11, text: 'Ikaw ba ay nakaranas nang mabuntis, o makabuntis?', critical: false },
+      { num: 12, text: 'Gusto mo bang mag pa counsel o komunsulta para matulungan ka?', critical: false }
+    ];
+
+    const COMPREHENSIVE_HEEADSSS_PROMPTS = [
+      { domain: 'H — Home & Safety (Item #1: Pananakit / Pananakot sa Tahanan)', guide: 'Explore current safety at home, who is involved, when incidents occur, trusted adults/relatives nearby, and immediate safety planning or Guidance/MSWD coordination.' },
+      { domain: 'S — Suicide / Self-Harm Risk (Item #4: Seryosong Naisip Wakasan ang Buhay)', guide: 'Conduct a supportive, non-judgmental check on current thoughts, frequency/intensity, protective factors, and immediate Guidance/RGC & crisis helpline linkage.' },
+      { domain: 'S — Sexual Safety & Coercion (Item #10: Pinilit Makipag Sex)', guide: 'Prioritize emotional safety, confidentiality boundaries, medical/psychosocial support options, and warm handoff to Guidance Counselor/RGC without victim-blaming.' }
+    ];
 
     let currentPopupKey = null;
     let popupTimer = null;
@@ -2481,10 +2679,45 @@
         return;
       }
 
+      if (found.role === 'student') {
+        openStudentConsentModal(found);
+        return;
+      }
+
       currentUser = found;
       persistData();
       renderView();
       showToast(`Signed in as ${found.firstName} ${found.lastName}.`, 'success');
+    }
+
+    function openStudentConsentModal(studentAccount) {
+      pendingConsentStudent = studentAccount;
+      const cb = document.getElementById('studentConsentCheckbox');
+      if (cb) cb.checked = false;
+      document.getElementById('studentConsentModal')?.classList.remove('hidden');
+    }
+
+    function declineStudentConsent() {
+      pendingConsentStudent = null;
+      const cb = document.getElementById('studentConsentCheckbox');
+      if (cb) cb.checked = false;
+      document.getElementById('studentConsentModal')?.classList.add('hidden');
+      showToast('Login cancelled. Please agree to the consent statement to enter the Student Console.', 'warn');
+    }
+
+    function acceptStudentConsent() {
+      const cb = document.getElementById('studentConsentCheckbox');
+      if (!cb || !cb.checked) {
+        showToast('Please check the agreement box first before proceeding.', 'warn');
+        return;
+      }
+      if (!pendingConsentStudent) return;
+      currentUser = pendingConsentStudent;
+      pendingConsentStudent = null;
+      document.getElementById('studentConsentModal')?.classList.add('hidden');
+      persistData();
+      renderView();
+      showToast(`Signed in as ${currentUser.firstName} ${currentUser.lastName}.`, 'success');
     }
 
     function logoutUser() {
@@ -2960,9 +3193,27 @@
           chosenStressor = s;
           renderChips();
           refreshStatus();
+          if (s === 'Others') {
+            document.getElementById('customStressorInput')?.focus();
+          }
         };
         strWrap.appendChild(btn);
       });
+
+      const customWrap = document.getElementById('customStressorWrap');
+      if (customWrap) {
+        if (chosenStressor === 'Others') {
+          customWrap.classList.remove('hidden');
+        } else {
+          customWrap.classList.add('hidden');
+        }
+      }
+    }
+
+    function getResolvedStressor() {
+      if (chosenStressor !== 'Others') return chosenStressor;
+      const customVal = (document.getElementById('customStressorInput')?.value || '').trim();
+      return customVal ? `Others: ${customVal}` : 'Others';
     }
 
     function setSlider(id, val) {
@@ -3012,6 +3263,7 @@
 
       const energy = Number(energyEl.value);
       const stress = Number(stressEl.value);
+      const activeStressor = getResolvedStressor();
       const energyNames = { 1: 'Drained', 2: 'Low', 3: 'Steady', 4: 'Good', 5: 'Energized' };
       const stressNames = { 1: 'Calm', 2: 'Light', 3: 'Moderate', 4: 'High', 5: 'Heavy' };
 
@@ -3034,14 +3286,14 @@
       let pillClass = 'bg-amber-100 text-amber-900';
       let boxClass = 'rounded-2xl border-2 border-amber-200 bg-gradient-to-br from-amber-50 via-white to-teal-50 p-5 sm:p-6 space-y-4';
       let title = 'Steady, with a bit of weight';
-      let desc = `You selected ${chosenMood} around ${chosenStressor}. A short reset can help keep your balance.`;
+      let desc = `You selected ${chosenMood} around ${activeStressor}. A short reset can help keep your balance.`;
 
       if (stress >= 4 || ['Overwhelmed', 'Worried'].includes(chosenMood)) {
         tier = 'High Distress';
         pillClass = 'bg-rose-100 text-rose-900';
         boxClass = 'rounded-2xl border-2 border-rose-200 bg-gradient-to-br from-rose-50 via-white to-amber-50 p-5 sm:p-6 space-y-4';
         title = 'Heavy load right now — you do not have to carry it alone';
-        desc = `High stress (${stress}/5) on ${chosenStressor}. Try a calming pop-up first, or schedule a talk with a teacher/guidance.`;
+        desc = `High stress (${stress}/5) on ${activeStressor}. Try a calming pop-up first, or schedule a talk with a teacher/guidance.`;
       } else if (stress <= 2 && energy >= 3 && !['Anxious', 'Tense'].includes(chosenMood)) {
         tier = 'Calm / Ready';
         pillClass = 'bg-teal-100 text-teal-900';
@@ -3108,10 +3360,16 @@
     async function saveStudentCheckIn() {
       if (!currentUser) return;
       try {
+        if (chosenStressor === 'Others' && !(document.getElementById('customStressorInput')?.value || '').trim()) {
+          showToast('Please write what is adding pressure in the "Others" field.', 'warn');
+          document.getElementById('customStressorInput')?.focus();
+          return;
+        }
         const energy = Number(document.getElementById('energySlider').value);
         const preStress = Number(document.getElementById('stressSlider').value);
         const postStress = Number(document.getElementById('afterStressSelect').value);
         const tool = document.getElementById('lastToolInput').value.trim() || 'Status Check-In';
+        const activeStressor = getResolvedStressor();
         const now = new Date();
         const entry = {
           id: Date.now(),
@@ -3125,7 +3383,7 @@
           dateISO: now.toISOString().split('T')[0],
           time: now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
           mood: chosenMood,
-          stressor: chosenStressor,
+          stressor: activeStressor,
           energy,
           preStress,
           postStress,
@@ -3576,6 +3834,154 @@
       const truth = document.getElementById('truthBox').value.trim();
       const shareTruth = Boolean(document.getElementById('shareTruthCheck')?.checked);
 
+      pendingTalkFormDraft = {
+        active,
+        mode,
+        dateStr,
+        slot,
+        note: note || 'Requested a talk.',
+        sharedTruth: shareTruth && truth ? truth : ''
+      };
+
+      openRapidHeeadsssModal();
+    }
+
+    function openRapidHeeadsssModal() {
+      const modal = document.getElementById('rapidHeeadsssModal');
+      if (!modal) return;
+      renderRapidHeeadsssItems();
+      showRapidExplainer();
+      modal.classList.remove('hidden');
+    }
+
+    function closeRapidHeeadsssModal() {
+      document.getElementById('rapidHeeadsssModal')?.classList.add('hidden');
+    }
+
+    function showRapidExplainer() {
+      document.getElementById('rhStepSubtitle').textContent = 'Step 1 of 3 • Explainer';
+      document.getElementById('rhExplainerStep')?.classList.remove('hidden');
+      document.getElementById('rhQuestionnaireStep')?.classList.add('hidden');
+      document.getElementById('rhConsentStep')?.classList.add('hidden');
+    }
+
+    function proceedToRapidQuestions() {
+      document.getElementById('rhStepSubtitle').textContent = 'Step 2 of 3 • 12 Confidential Questions';
+      document.getElementById('rhExplainerStep')?.classList.add('hidden');
+      document.getElementById('rhQuestionnaireStep')?.classList.remove('hidden');
+      document.getElementById('rhConsentStep')?.classList.add('hidden');
+    }
+
+    function backToRapidQuestions() {
+      proceedToRapidQuestions();
+    }
+
+    function renderRapidHeeadsssItems() {
+      const container = document.getElementById('rhItemsContainer');
+      if (!container) return;
+      const existingMap = new Map();
+      if (completedRapidHeeadsss && Array.isArray(completedRapidHeeadsss.answers)) {
+        completedRapidHeeadsss.answers.forEach((a) => existingMap.set(a.num, a));
+      }
+
+      container.innerHTML = RAPID_HEEADSSS_ITEMS.map((item) => {
+        const prev = existingMap.get(item.num);
+        const selHindi = prev && prev.answer === 'Hindi' ? 'checked' : '';
+        const selOo = prev && prev.answer === 'Oo' ? 'checked' : '';
+        const followUpHtml = item.hasFollowUp
+          ? `
+            <div id="rhItem9FollowUp" class="${selOo ? '' : 'hidden'} mt-2.5 pl-3 border-l-2 border-teal-400 space-y-2 bg-teal-50/50 p-2.5 rounded-lg">
+              <div>
+                <label for="rhItem9Who" class="block text-[11px] font-semibold text-slate-700 mb-1">• Sino o kanino?</label>
+                <input id="rhItem9Who" type="text" value="${escapeHtml(prev?.who || '')}" placeholder="Optional / ayon sa komportable kang sabihin" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-xs" />
+              </div>
+              <div>
+                <label for="rhItem9Count" class="block text-[11px] font-semibold text-slate-700 mb-1">• Ilan ang naging sex partners mo sa nakaraang 6 na buwan?</label>
+                <input id="rhItem9Count" type="text" value="${escapeHtml(prev?.partnerCount || '')}" placeholder="e.g., 0, 1, 2..." class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-xs tabular-nums" />
+              </div>
+            </div>
+          `
+          : '';
+
+        return `
+          <div class="p-3 rounded-xl bg-white border border-slate-200 space-y-1.5">
+            <div class="font-semibold text-slate-800 leading-snug">${item.num}. ${escapeHtml(item.text)} *</div>
+            <div class="flex items-center gap-5 pt-1">
+              <label class="inline-flex items-center gap-1.5 cursor-pointer text-xs font-medium text-slate-700">
+                <input type="radio" name="rh_q_${item.num}" value="Hindi" ${selHindi} ${item.hasFollowUp ? 'onchange="toggleRhItem9FollowUp(false)"' : ''} class="accent-teal-700 cursor-pointer" />
+                <span>Hindi</span>
+              </label>
+              <label class="inline-flex items-center gap-1.5 cursor-pointer text-xs font-medium text-slate-700">
+                <input type="radio" name="rh_q_${item.num}" value="Oo" ${selOo} ${item.hasFollowUp ? 'onchange="toggleRhItem9FollowUp(true)"' : ''} class="accent-teal-700 cursor-pointer" />
+                <span>Oo</span>
+              </label>
+            </div>
+            ${followUpHtml}
+          </div>
+        `;
+      }).join('');
+    }
+
+    function toggleRhItem9FollowUp(show) {
+      const box = document.getElementById('rhItem9FollowUp');
+      if (!box) return;
+      if (show) box.classList.remove('hidden');
+      else box.classList.add('hidden');
+    }
+
+    function handleRapidQuestionnaireSubmit(e) {
+      e.preventDefault();
+      const answers = [];
+      for (const item of RAPID_HEEADSSS_ITEMS) {
+        const checked = document.querySelector(`input[name="rh_q_${item.num}"]:checked`);
+        if (!checked) {
+          showToast(`Pakisagutan ang bilang ${item.num} (Hindi o Oo).`, 'warn');
+          return;
+        }
+        const entry = {
+          num: item.num,
+          question: item.text,
+          answer: checked.value,
+          critical: Boolean(item.critical)
+        };
+        if (item.hasFollowUp) {
+          entry.who = checked.value === 'Oo' ? (document.getElementById('rhItem9Who')?.value || '').trim() : '';
+          entry.partnerCount = checked.value === 'Oo' ? (document.getElementById('rhItem9Count')?.value || '').trim() : '';
+        }
+        answers.push(entry);
+      }
+
+      const criticalYesItems = answers.filter((a) => [1, 4, 10].includes(a.num) && a.answer === 'Oo').map((a) => a.num);
+      completedRapidHeeadsss = {
+        completedAt: new Date().toISOString(),
+        answers,
+        criticalYesItems,
+        requiresComprehensiveHeeadsss: criticalYesItems.length > 0
+      };
+
+      document.getElementById('rhStepSubtitle').textContent = 'Step 3 of 3 • Consent Before Submitting Talk Request';
+      document.getElementById('rhQuestionnaireStep')?.classList.add('hidden');
+      document.getElementById('rhConsentStep')?.classList.remove('hidden');
+    }
+
+    async function finalizeRapidConsentAndSubmit() {
+      const c1 = document.getElementById('rhConsentForwardCheck')?.checked;
+      const c2 = document.getElementById('rhConsentSafetyCheck')?.checked;
+      if (!c1 || !c2) {
+        showToast('Pakilagyan ng tsek ang parehong consent checkboxes bago ipadala ang talk request.', 'warn');
+        return;
+      }
+      if (!pendingTalkFormDraft || !completedRapidHeeadsss || !currentUser) {
+        closeRapidHeeadsssModal();
+        return;
+      }
+
+      const draft = pendingTalkFormDraft;
+      const rapidPayload = {
+        ...completedRapidHeeadsss,
+        consentAcceptedAt: new Date().toISOString()
+      };
+
       const reqId = String(Date.now());
       const reqItem = {
         id: reqId,
@@ -3583,40 +3989,135 @@
         studentName: `${currentUser.firstName} ${currentUser.lastName}`,
         lrn: currentUser.lrn || '',
         gradeLevel: currentUser.gradeLevel || 'Grade 12',
-        withPerson: active.name,
-        recipientUsername: active.username,
-        recipientEmail: active.email,
-        mode,
-        dateISO: dateStr,
-        time: `${dateStr} • ${slot}`,
-        note: note || 'Requested a talk.',
-        sharedTruth: shareTruth && truth ? truth : '',
+        withPerson: draft.active.name,
+        recipientUsername: draft.active.username,
+        recipientEmail: draft.active.email,
+        mode: draft.mode,
+        dateISO: draft.dateStr,
+        time: `${draft.dateStr} • ${draft.slot}`,
+        note: draft.note,
+        sharedTruth: draft.sharedTruth,
+        rapidHeeadsss: rapidPayload,
         caseStatus: 'Pending'
       };
 
       deletedRequestIds.delete(reqId);
       talkRequests.unshift(reqItem);
+      pendingTalkFormDraft = null;
       persistData();
+
       document.getElementById('talkNote').value = '';
+      const banner = document.getElementById('heeadsssReadyBanner');
+      if (banner) banner.classList.remove('hidden');
+
+      closeRapidHeeadsssModal();
       renderMyRequests();
       await pushToSheetCloud('requests', reqItem);
 
       try {
         await callAppsScript({
           action: 'sendTalkInvitationEmail',
-          toEmail: active.email,
-          teacherName: active.name,
+          toEmail: draft.active.email,
+          teacherName: draft.active.name,
           studentName: reqItem.studentName,
           gradeLevel: reqItem.gradeLevel,
           lrn: reqItem.lrn || 'Not provided',
           mode: reqItem.mode,
           schedule: reqItem.time,
           note: reqItem.note,
-          sharedTruth: reqItem.sharedTruth || ''
+          sharedTruth: reqItem.sharedTruth || '',
+          rapidSummary: JSON.stringify(rapidPayload)
         });
       } catch (emailErr) {}
 
-      showToast(`Talk request sent privately to ${active.name} and emailed to ${active.email}.`, 'success');
+      showToast(`Rapid HEEADSSS & talk request sent to ${draft.active.name}.`, 'success');
+    }
+
+    function openTeacherHeeadsssReview(reqId) {
+      const target = talkRequests.find((r) => String(r.id) === String(reqId));
+      if (!target) return;
+      const rh = target.rapidHeeadsss || null;
+      const modal = document.getElementById('teacherHeeadsssModal');
+      const alertBox = document.getElementById('thCriticalAlertBox');
+      const listEl = document.getElementById('thAnswersList');
+      const compBox = document.getElementById('thComprehensiveGuideBox');
+      if (!modal || !alertBox || !listEl || !compBox) return;
+
+      document.getElementById('thModalTitle').textContent = `Rapid HEEADSSS — ${target.studentName || 'Learner'}`;
+      document.getElementById('thModalSubtitle').textContent =
+        `${target.gradeLevel || 'SHS'} • Scheduled: ${target.time || target.dateISO || 'School Hours'} • Addressed to: ${target.withPerson || 'Faculty'}`;
+
+      if (!rh || !Array.isArray(rh.answers) || !rh.answers.length) {
+        alertBox.classList.add('hidden');
+        compBox.classList.add('hidden');
+        listEl.innerHTML = '<p class="text-xs text-slate-500 p-4 rounded-xl bg-slate-50 border border-slate-200">No Rapid HEEADSSS response attached to this request.</p>';
+        modal.classList.remove('hidden');
+        return;
+      }
+
+      const critNums = Array.isArray(rh.criticalYesItems)
+        ? rh.criticalYesItems
+        : rh.answers.filter((a) => [1, 4, 10].includes(Number(a.num)) && a.answer === 'Oo').map((a) => Number(a.num));
+
+      if (critNums.length > 0) {
+        alertBox.className = 'p-4 rounded-2xl bg-rose-50 border-2 border-rose-300 text-rose-950 space-y-1.5 text-xs';
+        alertBox.innerHTML = `
+          <div class="flex items-center justify-between gap-2 flex-wrap">
+            <span class="text-xs font-extrabold uppercase tracking-wider text-rose-800">🚨 CRITICAL ALERT: COMPREHENSIVE HEEADSSS REQUIRED</span>
+            <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-rose-600 text-white">Items #${critNums.join(', #')} = Oo</span>
+          </div>
+          <p class="leading-relaxed">
+            According to RGC guidance, because item(s) <strong>#${critNums.join(', #')}</strong> on Rapid HEEADSSS were answered <strong>"Oo"</strong>, this learner should undergo a <strong>Comprehensive HEEADSSS</strong> assessment/interview with Guidance / RGC support.
+          </p>
+        `;
+        alertBox.classList.remove('hidden');
+
+        compBox.innerHTML = `
+          <div class="text-xs font-extrabold uppercase tracking-wider text-amber-950">Comprehensive HEEADSSS Follow-Up Guide (For Triggered Critical Items)</div>
+          ${COMPREHENSIVE_HEEADSSS_PROMPTS.filter((p) => {
+            if (p.domain.startsWith('H —') && critNums.includes(1)) return true;
+            if (p.domain.includes('Item #4') && critNums.includes(4)) return true;
+            if (p.domain.includes('Item #10') && critNums.includes(10)) return true;
+            return false;
+          }).map((p) => `
+            <div class="p-3 rounded-xl bg-white border border-amber-200 space-y-1">
+              <div class="font-bold text-slate-900">${escapeHtml(p.domain)}</div>
+              <p class="text-slate-600 leading-relaxed">${escapeHtml(p.guide)}</p>
+            </div>
+          `).join('')}
+        `;
+        compBox.classList.remove('hidden');
+      } else {
+        alertBox.className = 'p-3.5 rounded-xl bg-teal-50 border border-teal-200 text-teal-950 text-xs font-semibold';
+        alertBox.textContent = '✓ No critical flags on Items #1, #4, or #10 (all answered "Hindi").';
+        alertBox.classList.remove('hidden');
+        compBox.classList.add('hidden');
+      }
+
+      listEl.innerHTML = rh.answers.map((a) => {
+        const isOo = a.answer === 'Oo';
+        const isCritOo = isOo && [1, 4, 10].includes(Number(a.num));
+        const extra9 = Number(a.num) === 9 && isOo
+          ? `<div class="text-[11px] text-slate-600 mt-1 pl-2 border-l-2 border-slate-300">Sino/Kanino: <strong>${escapeHtml(a.who || 'Not specified')}</strong> • Bilang ng sex partners (nakaraang 6 na buwan): <strong>${escapeHtml(a.partnerCount || 'Not specified')}</strong></div>`
+          : '';
+        return `
+          <div class="p-3 rounded-xl border ${isCritOo ? 'bg-rose-50/70 border-rose-300' : 'bg-slate-50 border-slate-200'} flex flex-col gap-1">
+            <div class="flex items-start justify-between gap-2">
+              <span class="font-semibold text-slate-800">${a.num}. ${escapeHtml(a.question)}</span>
+              <span class="text-[11px] font-extrabold px-2.5 py-0.5 rounded-full shrink-0 ${
+                isCritOo ? 'bg-rose-600 text-white' : isOo ? 'bg-amber-100 text-amber-950' : 'bg-slate-200 text-slate-700'
+              }">${escapeHtml(a.answer)}</span>
+            </div>
+            ${extra9}
+          </div>
+        `;
+      }).join('');
+
+      modal.classList.remove('hidden');
+    }
+
+    function closeTeacherHeeadsssModal() {
+      document.getElementById('teacherHeeadsssModal')?.classList.add('hidden');
     }
 
     function renderMyRequests() {
@@ -3881,12 +4382,32 @@
         ? `<div class="mt-2 p-2.5 rounded-lg bg-indigo-50 border border-indigo-200 text-[11px] text-indigo-950"><span class="font-bold">Shared Note (Opt-In):</span> "${escapeHtml(r.sharedTruth)}"</div>`
         : '';
 
+      const rh = r.rapidHeeadsss || null;
+      const critNums = rh && Array.isArray(rh.criticalYesItems)
+        ? rh.criticalYesItems
+        : (rh && Array.isArray(rh.answers)
+          ? rh.answers.filter((a) => [1, 4, 10].includes(Number(a.num)) && a.answer === 'Oo').map((a) => Number(a.num))
+          : []);
+      const hasCritical = critNums.length > 0;
+
+      const heeadsssAlertBanner = hasCritical
+        ? `<div class="mt-2 p-2.5 rounded-xl bg-rose-50 border border-rose-300 text-[11px] text-rose-950 flex items-center justify-between gap-2 flex-wrap">
+             <span><strong>🚨 Critical Alert (Items #${critNums.join(', #')} = Oo):</strong> Undergo <strong>Comprehensive HEEADSSS</strong>.</span>
+             <button type="button" onclick="openTeacherHeeadsssReview('${escapeHtml(String(r.id))}')" class="px-2.5 py-1 rounded-lg bg-rose-600 hover:bg-rose-700 text-white font-bold cursor-pointer">View Rapid &amp; Guide</button>
+           </div>`
+        : (rh
+          ? `<div class="mt-2 flex items-center justify-between gap-2 flex-wrap text-[11px]">
+               <span class="font-semibold text-teal-800">✓ Rapid HEEADSSS attached (No #1/#4/#10 alert)</span>
+               <button type="button" onclick="openTeacherHeeadsssReview('${escapeHtml(String(r.id))}')" class="px-2.5 py-1 rounded-lg bg-white hover:bg-teal-50 text-teal-900 border border-teal-300 font-bold cursor-pointer">View Rapid HEEADSSS</button>
+             </div>`
+          : '');
+
       const deleteBtn = allowDelete && isDoneOrDeclined
         ? `<button type="button" onclick="deleteTalkRequest('${escapeHtml(String(r.id))}')" class="px-2.5 py-1 rounded-lg bg-rose-600 hover:bg-rose-700 text-white font-bold cursor-pointer">Delete</button>`
         : '';
 
       return `
-        <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 text-xs flex flex-col justify-between gap-3">
+        <div class="p-3.5 rounded-xl bg-slate-50 border ${hasCritical ? 'border-rose-300' : 'border-slate-200'} text-xs flex flex-col justify-between gap-3">
           <div class="space-y-1">
             <div class="flex items-center justify-between gap-2 flex-wrap">
               <span class="font-bold text-slate-900">${escapeHtml(r.studentName)}</span>
@@ -3896,6 +4417,7 @@
             <div class="text-[11px] font-semibold text-teal-800">${escapeHtml(r.mode || 'Check-In')} • ${escapeHtml(r.time || r.dateISO || '')}</div>
             <p class="text-slate-700 pt-0.5">${escapeHtml(r.note || 'Requested a talk.')}</p>
             ${sharedBlock}
+            ${heeadsssAlertBanner}
           </div>
           <div class="flex items-center justify-end gap-1.5 flex-wrap pt-2 border-t border-slate-200/80">
             <button type="button" onclick="updateTalkRequestStatus('${escapeHtml(String(r.id))}', 'Accepted')" class="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold cursor-pointer">Accept</button>
@@ -4146,118 +4668,125 @@
         const phoneRaw = String(r.parentPhone || '').trim();
         const cleanPhone = phoneRaw.replace(/[^+\d]/g, '');
         const parentLabel = r.parentName || phoneRaw
-          ? `${escapeHtml(r.parentName || 'Parent/Guardian')}${phoneRaw ? ` <span class="text-slate-500 tabular-nums">(${escapeHtml(phoneRaw)})</span>` : ''}`
+          ? `${escapeHtml(r.parentName || 'Parent/Guardian')}${phoneRaw ? ` <span class="text-slate-500">(${escapeHtml(phoneRaw)})</span>` : ''}`
           : '<span class="text-slate-400">Not provided</span>';
 
-        const contactActions = cleanPhone
-          ? `
-            <a href="tel:${escapeHtml(cleanPhone)}" class="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold inline-block">Call</a>
-            <a href="sms:${escapeHtml(cleanPhone)}" class="px-2.5 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white font-bold inline-block">SMS</a>
-          `
-          : `
-            <span class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-400 font-semibold inline-block cursor-not-allowed">No Phone</span>
-          `;
-
-        const ownerKey = escapeHtml(r.owner || '');
+        const callActions = cleanPhone
+          ? `<a href="tel:${escapeHtml(cleanPhone)}" class="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold">Call</a>
+             <a href="sms:${escapeHtml(cleanPhone)}" class="px-2.5 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white font-bold">SMS</a>`
+          : '';
 
         return `
-          <tr class="hover:bg-slate-50/80 align-top">
+          <tr class="hover:bg-slate-50/70">
             <td class="py-2.5 pr-3">
               <div class="font-bold text-slate-900">${escapeHtml(r.studentName || 'Learner')}</div>
-              <div class="text-[11px] text-slate-500 tabular-nums">${r.lrn ? 'LRN ' + escapeHtml(r.lrn) : 'No LRN'} • ${escapeHtml(r.dateISO || '')} ${escapeHtml(r.time || '')}</div>
+              <div class="text-[11px] text-slate-500 tabular-nums">${r.lrn ? 'LRN: ' + escapeHtml(r.lrn) + ' • ' : ''}${escapeHtml(r.dateISO || '')} ${escapeHtml(r.time || '')}</div>
             </td>
-            <td class="py-2.5 px-3 text-slate-700">
-              <div>${escapeHtml(r.gradeLevel || 'SHS')}</div>
+            <td class="py-2.5 px-3">
+              <div class="font-semibold text-slate-800">${escapeHtml(r.gradeLevel || 'SHS')}</div>
               <div class="text-[11px] text-slate-500">${escapeHtml(r.sex || 'Not specified')}</div>
             </td>
             <td class="py-2.5 px-3">
-              <span class="text-[11px] font-bold px-2 py-0.5 rounded-full ${tierBadge}">${escapeHtml(r.mood || 'Check-In')}</span>
-              <div class="text-[11px] text-slate-600 mt-1">${escapeHtml(r.stressor || 'Unspecified')}</div>
+              <span class="text-[11px] font-bold px-2 py-0.5 rounded-full ${tierBadge}">${escapeHtml(r.mood || 'Checked In')}</span>
+              <div class="text-[11px] text-slate-600 mt-0.5">${escapeHtml(r.stressor || 'Unspecified')}</div>
             </td>
-            <td class="py-2.5 px-3 tabular-nums">
-              <div class="font-bold text-slate-800">${escapeHtml(r.preStress)} → ${escapeHtml(r.postStress)}</div>
-              <div class="text-[11px] text-slate-500">Energy: ${escapeHtml(r.energy ?? '—')}/5</div>
+            <td class="py-2.5 px-3 tabular-nums font-bold text-slate-800">
+              ${escapeHtml(String(r.preStress ?? '-'))} → ${escapeHtml(String(r.postStress ?? '-'))}
             </td>
             <td class="py-2.5 px-3">
-              <div class="font-semibold text-slate-800">${escapeHtml(r.tool || '—')}</div>
-              <div class="text-[11px] text-teal-800 font-medium mt-0.5">Helpful: ${escapeHtml(r.helpful || '—')}</div>
+              <div class="font-semibold text-slate-800">${escapeHtml(r.tool || 'Status Check-In')}</div>
+              <div class="text-[11px] text-teal-800">Helpful: ${escapeHtml(r.helpful || 'Yes')}</div>
             </td>
-            <td class="py-2.5 px-3 text-slate-700">
+            <td class="py-2.5 px-3 text-[11px] text-slate-700">
               ${parentLabel}
             </td>
-            <td class="py-2.5 pl-3 text-right whitespace-nowrap space-x-1">
-              ${contactActions}
-              <button type="button" onclick="selectStudentForInvite('${ownerKey}')" class="px-2.5 py-1 rounded-lg bg-deped-900 hover:bg-deped-800 text-white font-bold cursor-pointer">Invite</button>
+            <td class="py-2.5 pl-3 text-right">
+              <div class="inline-flex items-center gap-1.5 flex-wrap justify-end">
+                ${callActions}
+                <button type="button" onclick="closeConsolidatedStatusWindowModal(); selectStudentForInvite('${escapeHtml(r.owner || '')}')" class="px-2.5 py-1 rounded-lg bg-deped-900 hover:bg-deped-800 text-white font-bold cursor-pointer">
+                  Invite
+                </button>
+              </div>
             </td>
           </tr>
         `;
       }).join('');
     }
 
+    function openConsolidatedStatusWindowModal() {
+      if (!isAdminUser(currentUser)) return;
+      renderConsolidatedTable(getFilteredLogs());
+      document.getElementById('consolidatedStatusWindowModal')?.classList.remove('hidden');
+    }
+
+    function closeConsolidatedStatusWindowModal() {
+      document.getElementById('consolidatedStatusWindowModal')?.classList.add('hidden');
+    }
+
     function renderSentInvites() {
       const box = document.getElementById('sentInvitesList');
+      if (!box) return;
       if (!meetingInvites.length) {
         box.innerHTML = '<p class="text-xs text-slate-400">No meeting invitations sent yet.</p>';
         return;
       }
-      box.innerHTML = meetingInvites.slice(0, 6).map((inv) => `
+      box.innerHTML = meetingInvites.slice(0, 4).map((inv) => `
         <div class="p-2.5 rounded-xl bg-indigo-50/60 border border-indigo-200 text-xs flex flex-col sm:flex-row sm:items-center justify-between gap-2">
           <div>
             <span class="font-bold text-indigo-950">${escapeHtml(inv.studentName)}</span>
-            <span class="text-slate-600">• ${escapeHtml(inv.recipient)} (${escapeHtml(inv.date)} ${escapeHtml(inv.time)})</span>
-            <div class="text-slate-700 mt-0.5">${escapeHtml(inv.agenda)}</div>
-            <div class="text-[11px] font-semibold text-indigo-800 mt-0.5">Notified: School Head, Guidance Counselor/Designate &amp; Administrator</div>
+            <span class="text-slate-600">(${escapeHtml(inv.recipient)}) • ${escapeHtml(inv.date)} at ${escapeHtml(inv.time)}</span>
+            <div class="text-[11px] text-slate-600">${escapeHtml(inv.venue)} — ${escapeHtml(inv.agenda)}</div>
+            <div class="text-[10px] font-semibold text-indigo-800 mt-0.5">Notified: School Head, Guidance &amp; Administrator</div>
           </div>
-          <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-white text-indigo-900 border border-indigo-200 self-start sm:self-center">Invited</span>
+          <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-white text-indigo-900 border border-indigo-200 self-start sm:self-center">Sent</span>
         </div>
       `).join('');
     }
 
-    // ==================== ADMINISTRATOR USER DIRECTORY ====================
+    // ==================== ADMINISTRATOR USER MANAGEMENT ====================
     function toggleAdminNewRoleFields() {
       const role = document.getElementById('admNewRole')?.value || 'student';
-      const detailSel = document.getElementById('admNewDetail');
       const detailLabel = document.getElementById('admNewDetailLabel');
-      const extraInp = document.getElementById('admNewExtra');
+      const detailInput = document.getElementById('admNewDetail');
       const extraLabel = document.getElementById('admNewExtraLabel');
-      if (!detailSel || !detailLabel || !extraInp || !extraLabel) return;
+      const extraInput = document.getElementById('admNewExtra');
+      if (!detailLabel || !detailInput || !extraLabel || !extraInput) return;
 
       if (role === 'student') {
         detailLabel.textContent = 'Grade Level *';
-        detailSel.innerHTML = '<option value="Grade 11">Grade 11</option><option value="Grade 12">Grade 12</option>';
+        detailInput.outerHTML = `
+          <select id="admNewDetail" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs sm:text-sm">
+            <option value="Grade 11">Grade 11</option>
+            <option value="Grade 12">Grade 12</option>
+          </select>
+        `;
         extraLabel.textContent = 'LRN (Optional)';
-        extraInp.placeholder = '12-digit LRN (optional)';
+        extraInput.placeholder = '12-digit LRN (optional)';
       } else {
         detailLabel.textContent = 'Position / Rank *';
-        const positions = [
-          'Teacher I', 'Teacher II', 'Teacher III', 'Teacher IV', 'Teacher V', 'Teacher VI', 'Teacher VII',
-          'Head Teacher I', 'Head Teacher II', 'Head Teacher III', 'Head Teacher IV', 'Head Teacher V', 'Head Teacher VI',
-          'Master Teacher I', 'Master Teacher II', 'Master Teacher III', 'Master Teacher IV', 'Master Teacher V',
-          'Assistant Principal II', 'Principal I', 'Principal II', 'Principal III', 'Principal IV'
-        ];
-        detailSel.innerHTML = positions.map((p) => `<option value="${p}">${p}</option>`).join('');
-        extraLabel.textContent = 'DepEd Email *';
-        extraInp.placeholder = 'name.surname@deped.gov.ph';
+        detailInput.outerHTML = `
+          <input id="admNewDetail" type="text" required placeholder="e.g., Teacher III / Guidance Designate" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs sm:text-sm" />
+        `;
+        extraLabel.textContent = 'DepEd Email (@deped.gov.ph) *';
+        extraInput.placeholder = 'name.surname@deped.gov.ph';
       }
     }
 
     async function adminAddUser(e) {
       e.preventDefault();
       if (!isAdminUser(currentUser)) return;
-
       const role = document.getElementById('admNewRole').value;
       const firstName = document.getElementById('admNewFirst').value.trim();
       const lastName = document.getElementById('admNewLast').value.trim();
-      const detail = document.getElementById('admNewDetail').value;
+      const detail = document.getElementById('admNewDetail').value.trim();
       const extra = document.getElementById('admNewExtra').value.trim();
       const username = document.getElementById('admNewUsername').value.trim();
       const password = document.getElementById('admNewPassword').value;
 
-      if (!firstName || !lastName || username.length < 3 || password.length < 4) {
-        showToast('Please enter First Name, Last Name, Username (3+ chars), and Password (4+ chars).', 'warn');
+      if (!firstName || !lastName || !detail || username.length < 3 || password.length < 4) {
+        showToast('Please complete all required fields for the new account.', 'warn');
         return;
       }
-
       if (accounts.some((a) => String(a.username || '').toLowerCase() === username.toLowerCase())) {
         showToast('That username already exists.', 'warn');
         return;
@@ -4270,7 +4799,7 @@
           firstName,
           lastName,
           middleName: '',
-          gradeLevel: detail || 'Grade 11',
+          gradeLevel: detail,
           sex: 'Not specified',
           age: null,
           lrn: extra,
@@ -4280,26 +4809,15 @@
           password
         };
       } else {
-        const emailClean = extra.toLowerCase();
-        if (!/^[a-z0-9._%+-]+@deped\.gov\.ph$/i.test(emailClean)) {
-          showToast('Please enter a valid @deped.gov.ph email address for staff accounts.', 'warn');
-          return;
-        }
-        const userLevel =
-          role === 'admin'
-            ? 'Administrator'
-            : role === 'guidance'
-            ? 'Guidance Counselor/Designate'
-            : 'Teacher';
-
+        const levelLabel = role === 'admin' ? 'Administrator' : role === 'guidance' ? 'Guidance Counselor/Designate' : 'Teacher';
         newAcc = {
           role,
-          userLevel,
+          userLevel: levelLabel,
           firstName,
           lastName,
           middleName: '',
-          positionTitle: detail || 'Teacher I',
-          depedEmail: emailClean,
+          positionTitle: detail,
+          depedEmail: extra || '342358@deped.gov.ph',
           isProjectOwner: false,
           adminApproved: true,
           username,
@@ -4307,150 +4825,120 @@
         };
       }
 
-      const userKey = String(newAcc.username || '').trim().toLowerCase();
-      deletedAccountUsernames.delete(userKey);
+      deletedAccountUsernames.delete(String(newAcc.username || '').trim().toLowerCase());
       accounts.push(newAcc);
       persistData();
       document.getElementById('adminAddUserForm').reset();
       toggleAdminNewRoleFields();
+      renderAdminUsersTable();
       renderRoster();
-      renderTeacherConsole();
       await pushToSheetCloud('accounts', newAcc);
-      showToast(`Added ${role} account "${username}".`, 'success');
-    }
-
-    async function adminRemoveUser(targetUsername) {
-      if (!isAdminUser(currentUser)) return;
-      const cleanUser = String(targetUsername || '').trim().toLowerCase();
-      if (!cleanUser || cleanUser === 'daryl.peralta') {
-        showToast('Project Owner account cannot be removed.', 'warn');
-        return;
-      }
-      if (currentUser && String(currentUser.username || '').trim().toLowerCase() === cleanUser) {
-        showToast('You cannot remove your currently active session account.', 'warn');
-        return;
-      }
-
-      const targetAcc = accounts.find((u) => String(u.username || '').trim().toLowerCase() === cleanUser);
-      const fullName = targetAcc
-        ? `${targetAcc.firstName}${targetAcc.middleName ? ' ' + targetAcc.middleName[0] + '.' : ''} ${targetAcc.lastName}`.trim()
-        : '';
-      const simpleName = targetAcc ? `${targetAcc.firstName} ${targetAcc.lastName}`.trim() : '';
-      const email = targetAcc ? String(targetAcc.depedEmail || '').trim().toLowerCase() : '';
-
-      deletedAccountUsernames.add(cleanUser);
-      talkRequests
-        .filter((r) => {
-          const ownerMatch = String(r.owner || '').trim().toLowerCase() === cleanUser;
-          const recMatch = String(r.recipientUsername || '').trim().toLowerCase() === cleanUser;
-          const emailMatch = email && String(r.recipientEmail || '').trim().toLowerCase() === email;
-          const withPerson = String(r.withPerson || '').trim().toLowerCase();
-          const nameMatch = Boolean(withPerson && ((fullName && withPerson === fullName.toLowerCase()) || (simpleName && withPerson === simpleName.toLowerCase())));
-          return ownerMatch || recMatch || emailMatch || nameMatch;
-        })
-        .forEach((r) => deletedRequestIds.add(String(r.id).trim()));
-
-      accounts = accounts.filter((u) => String(u.username || '').trim().toLowerCase() !== cleanUser);
-      studentLogs = studentLogs.filter((l) => String(l.owner || '').trim().toLowerCase() !== cleanUser);
-      talkRequests = talkRequests.filter((r) => {
-        const ownerMatch = String(r.owner || '').trim().toLowerCase() === cleanUser;
-        const recMatch = String(r.recipientUsername || '').trim().toLowerCase() === cleanUser;
-        const emailMatch = email && String(r.recipientEmail || '').trim().toLowerCase() === email;
-        const withPerson = String(r.withPerson || '').trim().toLowerCase();
-        const nameMatch = Boolean(withPerson && ((fullName && withPerson === fullName.toLowerCase()) || (simpleName && withPerson === simpleName.toLowerCase())));
-        return !ownerMatch && !recMatch && !emailMatch && !nameMatch;
-      });
-
-      persistData();
-      renderRoster();
-      renderTeacherConsole();
-
-      try {
-        const resp = await callAppsScript({
-          action: 'deleteAccount',
-          username: cleanUser,
-          fullName,
-          simpleName,
-          email
-        });
-        if (resp && resp.data) applyCloudSnapshot(resp.data);
-      } catch (err) {
-        await deleteRecordOnCloud('accounts', cleanUser);
-      }
-
-      showToast(`Removed account "@${cleanUser}".`, 'success');
+      showToast(`Added ${firstName} ${lastName} (@${username}).`, 'success');
     }
 
     function renderAdminUsersTable() {
+      if (!isAdminUser(currentUser)) return;
       const tbody = document.getElementById('adminUsersTableBody');
       const badge = document.getElementById('adminUserCountBadge');
-      const levelFilter = document.getElementById('adminUserLevelFilter')?.value || 'ALL';
+      const filterVal = document.getElementById('adminUserLevelFilter')?.value || 'ALL';
       if (!tbody) return;
 
-      const filteredUsers = levelFilter === 'ALL'
-        ? accounts
-        : accounts.filter((u) => String(u.role || '').toLowerCase() === levelFilter);
-
+      const filteredUsers = accounts.filter((a) => filterVal === 'ALL' || a.role === filterVal);
       if (badge) {
-        badge.textContent = levelFilter === 'ALL'
-          ? `${accounts.length} account${accounts.length === 1 ? '' : 's'}`
-          : `${filteredUsers.length} of ${accounts.length} account${accounts.length === 1 ? '' : 's'}`;
+        badge.textContent = `${filteredUsers.length} of ${accounts.length} accounts`;
       }
 
-      if (!filteredUsers.length) {
-        tbody.innerHTML = '<tr><td colspan="5" class="py-5 text-center text-slate-400 text-xs">No users match the selected level filter.</td></tr>';
-        return;
-      }
-
-      tbody.innerHTML = filteredUsers.map((u) => {
-        const fullName = `${u.firstName}${u.middleName ? ' ' + u.middleName[0] + '.' : ''} ${u.lastName}`;
-        const isOwner = Boolean(u.isProjectOwner || String(u.username || '').toLowerCase() === 'daryl.peralta');
-        const isSelf = currentUser && String(u.username || '').toLowerCase() === String(currentUser.username || '').toLowerCase();
-        const roleLabel = u.userLevel || (u.role === 'admin' ? 'Administrator' : u.role === 'guidance' ? 'Guidance Counselor/Designate' : u.role === 'teacher' ? 'Teacher' : 'Student');
-        const detailSub = u.role === 'student' ? (u.gradeLevel || 'SHS') : (u.positionTitle || 'Faculty');
-        const idSub = u.role === 'student' ? (u.lrn ? `LRN ${u.lrn}` : 'No LRN') : (u.depedEmail || '—');
+      tbody.innerHTML = filteredUsers.map((a) => {
+        const isProtected = a.isProjectOwner || String(a.username || '').toLowerCase() === 'daryl.peralta';
+        const roleLabel = a.role === 'student' ? 'Student' : (a.userLevel || a.role);
+        const roleBadge = a.role === 'admin'
+          ? 'bg-amber-100 text-amber-950'
+          : a.role === 'guidance'
+          ? 'bg-indigo-100 text-indigo-950'
+          : a.role === 'teacher'
+          ? 'bg-teal-100 text-teal-950'
+          : 'bg-slate-100 text-slate-800';
 
         return `
-          <tr class="hover:bg-slate-50/80">
+          <tr class="hover:bg-slate-50/70">
             <td class="py-2.5 pr-3">
-              <div class="font-bold text-slate-900">${escapeHtml(fullName)}</div>
-              <div class="text-[11px] text-slate-500">@${escapeHtml(u.username)}</div>
+              <div class="font-bold text-slate-900">${escapeHtml(a.firstName)} ${escapeHtml(a.lastName)}</div>
+              <div class="text-[11px] text-slate-500">@${escapeHtml(a.username)}</div>
             </td>
-            <td class="py-2.5 px-3"><span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-800">${escapeHtml(roleLabel)}</span></td>
-            <td class="py-2.5 px-3 text-slate-700">${escapeHtml(detailSub)}</td>
-            <td class="py-2.5 px-3 text-slate-600 tabular-nums">${escapeHtml(idSub)}</td>
+            <td class="py-2.5 px-3">
+              <span class="text-[11px] font-bold px-2 py-0.5 rounded-full ${roleBadge}">${escapeHtml(roleLabel)}</span>
+            </td>
+            <td class="py-2.5 px-3 text-slate-700">${escapeHtml(a.role === 'student' ? (a.gradeLevel || 'SHS') : (a.positionTitle || 'Faculty'))}</td>
+            <td class="py-2.5 px-3 text-slate-600 tabular-nums">${escapeHtml(a.role === 'student' ? (a.lrn || 'Optional') : (a.depedEmail || '—'))}</td>
             <td class="py-2.5 pl-3 text-right">
-              ${(isOwner || isSelf)
-                ? `<span class="text-[11px] font-semibold text-slate-400">${isOwner ? 'Owner Protected' : 'Current Session'}</span>`
-                : `<button type="button" onclick="adminRemoveUser('${escapeHtml(u.username)}')" class="px-2.5 py-1 rounded-lg bg-rose-600 hover:bg-rose-700 text-white font-bold cursor-pointer">Remove</button>`}
+              ${
+                isProtected
+                  ? '<span class="text-[11px] font-bold text-amber-800">Project Owner</span>'
+                  : `<button type="button" onclick="adminRemoveUser('${escapeHtml(a.username)}')" class="px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-bold cursor-pointer">Remove</button>`
+              }
             </td>
           </tr>
         `;
       }).join('');
     }
-    function openConsolidatedStatusWindowModal() {
-      renderConsolidatedTable(getFilteredLogs());
-      document.getElementById('consolidatedStatusWindowModal')?.classList.remove('hidden');
+
+    async function adminRemoveUser(username) {
+      if (!isAdminUser(currentUser)) return;
+      const targetUser = String(username || '').trim().toLowerCase();
+      if (!targetUser || targetUser === 'daryl.peralta') return;
+
+      const targetAcc = accounts.find((a) => String(a.username || '').trim().toLowerCase() === targetUser);
+      const targetFullName = targetAcc
+        ? `${targetAcc.firstName}${targetAcc.middleName ? ' ' + targetAcc.middleName[0] + '.' : ''} ${targetAcc.lastName}`.toLowerCase()
+        : '';
+      const targetSimpleName = targetAcc ? `${targetAcc.firstName} ${targetAcc.lastName}`.toLowerCase() : '';
+      const targetEmail = targetAcc ? String(targetAcc.depedEmail || '').trim().toLowerCase() : '';
+
+      deletedAccountUsernames.add(targetUser);
+      accounts = accounts.filter((a) => String(a.username || '').trim().toLowerCase() !== targetUser);
+      studentLogs = studentLogs.filter((l) => String(l.owner || '').trim().toLowerCase() !== targetUser);
+
+      talkRequests = talkRequests.filter((r) => {
+        const ownerMatch = String(r.owner || '').trim().toLowerCase() === targetUser;
+        const recipientMatch = String(r.recipientUsername || '').trim().toLowerCase() === targetUser;
+        const emailMatch = targetEmail && String(r.recipientEmail || '').trim().toLowerCase() === targetEmail;
+        const withPerson = String(r.withPerson || '').trim().toLowerCase();
+        const nameMatch = Boolean(withPerson && ((targetFullName && withPerson === targetFullName) || (targetSimpleName && withPerson === targetSimpleName)));
+        if (ownerMatch || recipientMatch || emailMatch || nameMatch) {
+          if (r && r.id !== undefined) deletedRequestIds.add(String(r.id).trim());
+          return false;
+        }
+        return true;
+      });
+
+      persistData();
+      renderAdminUsersTable();
+      renderRoster();
+      renderTeacherConsole();
+      try {
+        const data = await callAppsScript({
+          action: 'deleteAccount',
+          username: targetUser,
+          fullName: targetFullName,
+          simpleName: targetSimpleName,
+          email: targetEmail
+        });
+        if (data && data.data) applyCloudSnapshot(data.data);
+        await syncTombstonesToCloud();
+      } catch (e) {}
+      showToast(`Removed account @${username} and related records.`, 'success');
     }
 
-    function closeConsolidatedStatusWindowModal() {
-      document.getElementById('consolidatedStatusWindowModal')?.classList.add('hidden');
-    }
-
-    // ==================== FORGOT / RESET PASSWORD (TEACHERS & STUDENTS) ====================
+    // ==================== FORGOT / RESET PASSWORD MODAL LOGIC ====================
     function openForgotPasswordModal() {
       issuedResetCode = '';
       issuedResetEmail = '';
       issuedResetUsername = '';
-      const prefillUser = (document.getElementById('loginUser')?.value || '').trim();
-      const facUser = document.getElementById('rstFacUsername');
-      const stuUser = document.getElementById('rstStuUsername');
-      if (facUser && prefillUser) facUser.value = prefillUser;
-      if (stuUser && prefillUser) stuUser.value = prefillUser;
       const statusEl = document.getElementById('rstFacCodeStatus');
       if (statusEl) statusEl.textContent = '';
+      const modal = document.getElementById('forgotPasswordModal');
+      if (modal) modal.classList.remove('hidden');
       setResetRoleTab('faculty');
-      document.getElementById('forgotPasswordModal')?.classList.remove('hidden');
     }
 
     function closeForgotPasswordModal() {
@@ -4458,49 +4946,37 @@
     }
 
     function setResetRoleTab(tab) {
-      const facBtn = document.getElementById('resetTabTeacherBtn');
-      const stuBtn = document.getElementById('resetTabStudentBtn');
       const facForm = document.getElementById('facultyResetForm');
       const stuForm = document.getElementById('studentResetForm');
+      const tabTch = document.getElementById('resetTabTeacherBtn');
+      const tabStu = document.getElementById('resetTabStudentBtn');
+      if (!facForm || !stuForm || !tabTch || !tabStu) return;
+
       if (tab === 'faculty') {
-        facBtn.className = 'py-2 rounded-lg text-xs font-bold bg-white text-deped-950 shadow-2xs cursor-pointer';
-        stuBtn.className = 'py-2 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 cursor-pointer';
         facForm.classList.remove('hidden');
         stuForm.classList.add('hidden');
+        tabTch.className = 'py-2 rounded-lg text-xs font-bold bg-white text-deped-950 shadow-2xs cursor-pointer';
+        tabStu.className = 'py-2 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 cursor-pointer';
       } else {
-        stuBtn.className = 'py-2 rounded-lg text-xs font-bold bg-white text-deped-950 shadow-2xs cursor-pointer';
-        facBtn.className = 'py-2 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 cursor-pointer';
         stuForm.classList.remove('hidden');
         facForm.classList.add('hidden');
+        tabStu.className = 'py-2 rounded-lg text-xs font-bold bg-white text-deped-950 shadow-2xs cursor-pointer';
+        tabTch.className = 'py-2 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 cursor-pointer';
       }
     }
 
     async function sendFacultyResetCode() {
       const username = (document.getElementById('rstFacUsername')?.value || '').trim().toLowerCase();
       const email = (document.getElementById('rstFacEmail')?.value || '').trim().toLowerCase();
-      const statusEl = document.getElementById('rstFacCodeStatus');
       const btn = document.getElementById('sendResetCodeBtn');
+      const statusEl = document.getElementById('rstFacCodeStatus');
 
-      if (!username || !/^[a-z0-9._%+-]+@deped\.gov\.ph$/i.test(email)) {
-        showToast('Please enter your username and registered @deped.gov.ph email address.', 'warn');
+      if (!username) {
+        showToast('Please enter your account username first.', 'warn');
         return;
       }
-
-      await pullFromSheetCloud(false);
-
-      const localMatch = accounts.find(
-        (a) =>
-          String(a.username || '').trim().toLowerCase() === username &&
-          String(a.depedEmail || '').trim().toLowerCase() === email &&
-          a.role !== 'student'
-      );
-
-      if (!localMatch) {
-        if (statusEl) {
-          statusEl.textContent = 'No faculty/staff account matched that username and @deped.gov.ph email.';
-          statusEl.className = 'text-[11px] font-bold text-rose-700';
-        }
-        showToast('Username and @deped.gov.ph email did not match a registered faculty account.', 'warn');
+      if (!/^[a-z0-9._%+-]+@deped\.gov\.ph$/i.test(email)) {
+        showToast('Please enter your registered @deped.gov.ph email address.', 'warn');
         return;
       }
 
@@ -4510,29 +4986,41 @@
       }
 
       try {
+        await pullFromSheetCloud(false);
+        const matched = accounts.find(
+          (a) =>
+            a.role !== 'student' &&
+            String(a.username || '').trim().toLowerCase() === username &&
+            String(a.depedEmail || '').trim().toLowerCase() === email
+        );
+        if (!matched) {
+          throw new Error('No faculty/staff account matched that username and @deped.gov.ph email.');
+        }
+
         const resp = await callAppsScript({
           action: 'sendPasswordResetCode',
           email,
           username
         });
-        if (resp && resp.ok && resp.code) {
-          issuedResetCode = String(resp.code).trim().toUpperCase();
-          issuedResetEmail = email;
-          issuedResetUsername = username;
-          if (statusEl) {
-            statusEl.textContent = `✓ Reset code sent to ${email}. Check your inbox or Spam folder.`;
-            statusEl.className = 'text-[11px] font-bold text-emerald-700';
-          }
-          showToast(`Password reset code sent to ${email}.`, 'success');
-        } else {
-          throw new Error((resp && resp.error) || 'Failed to send reset code');
+        if (!resp || !resp.ok || !resp.code) {
+          throw new Error((resp && resp.error) || 'Failed to send password reset code.');
         }
+
+        issuedResetCode = String(resp.code).trim().toUpperCase();
+        issuedResetEmail = email;
+        issuedResetUsername = username;
+
+        if (statusEl) {
+          statusEl.textContent = `Reset code sent to ${email}. Check your DepEd inbox (and Spam/Junk).`;
+          statusEl.className = 'text-[11px] font-bold text-emerald-700';
+        }
+        showToast(`Password reset code sent to ${email}.`, 'success');
       } catch (err) {
         if (statusEl) {
           statusEl.textContent = String(err.message || err);
           statusEl.className = 'text-[11px] font-bold text-rose-700';
         }
-        showToast('Could not send reset code. Make sure Code.gs is re-deployed as a new version.', 'warn');
+        showToast(String(err.message || err), 'warn');
       } finally {
         if (btn) {
           btn.disabled = false;
@@ -4549,239 +5037,265 @@
       const newPass = document.getElementById('rstFacNewPass')?.value || '';
       const confirmPass = document.getElementById('rstFacConfirmPass')?.value || '';
 
-      if (!issuedResetCode || code !== issuedResetCode || email !== issuedResetEmail || username !== issuedResetUsername) {
-        showToast('Please send and enter the valid password reset code sent to your @deped.gov.ph email.', 'warn');
+      if (!issuedResetCode || email !== issuedResetEmail || username !== issuedResetUsername) {
+        showToast('Please request a reset code for your username and @deped.gov.ph email first.', 'warn');
         return;
       }
-      if (newPass.length < 4) {
-        showToast('New password must be at least 4 characters.', 'warn');
+      if (code !== issuedResetCode) {
+        showToast('The reset code entered does not match the code sent to your DepEd email.', 'error');
         return;
       }
-      if (newPass !== confirmPass) {
-        showToast('New password and confirmation do not match.', 'warn');
+      if (newPass.length < 4 || newPass !== confirmPass) {
+        showToast('Passwords must match and be at least 4 characters long.', 'warn');
         return;
       }
 
-      const accIndex = accounts.findIndex(
+      const target = accounts.find(
         (a) =>
+          a.role !== 'student' &&
           String(a.username || '').trim().toLowerCase() === username &&
           String(a.depedEmail || '').trim().toLowerCase() === email
       );
-      if (accIndex === -1) {
+      if (!target) {
         showToast('Account not found.', 'error');
         return;
       }
 
-      accounts[accIndex] = { ...accounts[accIndex], password: newPass };
+      target.password = newPass;
       persistData();
-      await pushToSheetCloud('accounts', accounts[accIndex]);
-
+      await pushToSheetCloud('accounts', target);
       issuedResetCode = '';
-      document.getElementById('facultyResetForm').reset();
+      document.getElementById('facultyResetForm')?.reset();
       closeForgotPasswordModal();
-      document.getElementById('loginUser').value = username;
-      document.getElementById('loginPass').value = '';
-      showToast('Password updated! Log in with your new password.', 'success');
+      showToast('Password updated! You can now log in with your new password.', 'success');
     }
 
     async function handleStudentPasswordReset(e) {
       e.preventDefault();
       const username = (document.getElementById('rstStuUsername')?.value || '').trim().toLowerCase();
       const lrn = (document.getElementById('rstStuLrn')?.value || '').trim();
-      const parentPhone = (document.getElementById('rstStuParentPhone')?.value || '').trim().replace(/[^+\d]/g, '');
+      const parentPhone = (document.getElementById('rstStuParentPhone')?.value || '').replace(/\D/g, '');
       const newPass = document.getElementById('rstStuNewPass')?.value || '';
       const confirmPass = document.getElementById('rstStuConfirmPass')?.value || '';
 
-      if (newPass.length < 4) {
-        showToast('New password must be at least 4 characters.', 'warn');
+      if (!username || !/^\d{12}$/.test(lrn) || parentPhone.length < 7) {
+        showToast('Please enter your Username, 12-Digit LRN, and registered Parent/Guardian Mobile.', 'warn');
         return;
       }
-      if (newPass !== confirmPass) {
-        showToast('New password and confirmation do not match.', 'warn');
+      if (newPass.length < 4 || newPass !== confirmPass) {
+        showToast('Passwords must match and be at least 4 characters long.', 'warn');
         return;
       }
 
       await pullFromSheetCloud(false);
 
-      const accIndex = accounts.findIndex((a) => {
+      const target = accounts.find((a) => {
         if (a.role !== 'student') return false;
         const uMatch = String(a.username || '').trim().toLowerCase() === username;
         const lrnMatch = String(a.lrn || '').trim() === lrn;
-        const phoneMatch = String(a.parentPhone || '').trim().replace(/[^+\d]/g, '') === parentPhone;
-        return uMatch && lrnMatch && (!parentPhone || phoneMatch);
+        const savedDigits = String(a.parentPhone || '').replace(/\D/g, '');
+        const phoneMatch = savedDigits && (savedDigits === parentPhone || savedDigits.slice(-10) === parentPhone.slice(-10));
+        return uMatch && lrnMatch && phoneMatch;
       });
 
-      if (accIndex === -1) {
-        showToast('Student verification failed. Please check your Username, 12-Digit LRN, and Parent/Guardian Mobile.', 'warn');
+      if (!target) {
+        showToast('Student details did not match our records. Check Username, 12-Digit LRN, and Parent Mobile.', 'error');
         return;
       }
 
-      accounts[accIndex] = { ...accounts[accIndex], password: newPass };
+      target.password = newPass;
       persistData();
-      await pushToSheetCloud('accounts', accounts[accIndex]);
-
-      document.getElementById('studentResetForm').reset();
+      await pushToSheetCloud('accounts', target);
+      document.getElementById('studentResetForm')?.reset();
       closeForgotPasswordModal();
-      document.getElementById('loginUser').value = username;
-      document.getElementById('loginPass').value = '';
       showToast('Student password reset! You can now log in with your new password.', 'success');
     }
 
-    // ==================== FULL CONSOLIDATED REPORT MODAL ====================
+    // ==================== FULL CONSOLIDATED REPORT MODAL & EXPORT ====================
     function openConsolidatedReportModal() {
       const rows = getFilteredLogs();
-      const modal = document.getElementById('reportModal');
-      if (!modal) return;
-
-      const preMean = rows.length ? (rows.reduce((a, b) => a + Number(b.preStress || 0), 0) / rows.length).toFixed(2) : '0.00';
-      const postMean = rows.length ? (rows.reduce((a, b) => a + Number(b.postStress || 0), 0) / rows.length).toFixed(2) : '0.00';
-      const shift = (Number(postMean) - Number(preMean)).toFixed(2);
-      const helpfulYes = rows.filter((r) => r.helpful === 'Yes').length;
+      const nowStr = new Date().toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' });
+      const gradeFilter = document.getElementById('filterGrade')?.value || 'ALL';
+      const tierFilter = document.getElementById('filterTier')?.value || 'ALL';
 
       document.getElementById('reportMetaLine').textContent =
-        `${rows.length} check-in record(s) • Mean Stress Shift: ${Number(shift) > 0 ? '+' : ''}${shift} • Helpful ("Yes"): ${helpfulYes}/${rows.length || 0}`;
+        `Generated ${nowStr} • Grade Filter: ${gradeFilter} • Status Filter: ${tierFilter} • Total Records: ${rows.length}`;
+
+      const preAvg = rows.length ? (rows.reduce((s, r) => s + Number(r.preStress || 0), 0) / rows.length).toFixed(2) : '0.00';
+      const postAvg = rows.length ? (rows.reduce((s, r) => s + Number(r.postStress || 0), 0) / rows.length).toFixed(2) : '0.00';
+      const shiftVal = (Number(postAvg) - Number(preAvg)).toFixed(2);
+      const helpfulYes = rows.filter((r) => (r.helpful || 'Yes') === 'Yes').length;
+      const helpfulPct = rows.length ? Math.round((helpfulYes / rows.length) * 100) : 0;
+
+      const grade11Count = rows.filter((r) => r.gradeLevel === 'Grade 11').length;
+      const grade12Count = rows.filter((r) => r.gradeLevel === 'Grade 12').length;
 
       document.getElementById('reportVisualSummary').innerHTML = `
-        <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-2.5">
-          <div class="text-xs font-extrabold uppercase tracking-wider text-teal-800">Pre vs. Post Stress Comparison</div>
-          <div class="space-y-1">
-            <div class="flex justify-between text-xs font-semibold tabular-nums"><span>Pre-Session Mean</span><span>${preMean} / 5.00</span></div>
-            <div class="w-full h-3 rounded-full bg-slate-200 overflow-hidden"><div class="h-full bg-amber-500" style="width:${Math.min(100, Math.round((Number(preMean) / 5) * 100))}%"></div></div>
+        <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-3">
+          <div class="text-xs font-extrabold uppercase tracking-wider text-deped-900">Pre vs. Post Exercise Stress Shift</div>
+          <div class="grid grid-cols-3 gap-2 text-center">
+            <div class="p-2.5 rounded-xl bg-white border border-slate-200"><div class="text-lg font-extrabold text-amber-700 tabular-nums">${preAvg}</div><div class="text-[11px] text-slate-500">Pre Mean</div></div>
+            <div class="p-2.5 rounded-xl bg-white border border-slate-200"><div class="text-lg font-extrabold text-teal-700 tabular-nums">${postAvg}</div><div class="text-[11px] text-slate-500">Post Mean</div></div>
+            <div class="p-2.5 rounded-xl bg-white border border-slate-200"><div class="text-lg font-extrabold text-deped-950 tabular-nums">${Number(shiftVal) > 0 ? '+' : ''}${shiftVal}</div><div class="text-[11px] text-slate-500">Net Shift</div></div>
           </div>
-          <div class="space-y-1">
-            <div class="flex justify-between text-xs font-semibold tabular-nums"><span>Post-Session Mean</span><span>${postMean} / 5.00</span></div>
-            <div class="w-full h-3 rounded-full bg-slate-200 overflow-hidden"><div class="h-full bg-teal-600" style="width:${Math.min(100, Math.round((Number(postMean) / 5) * 100))}%"></div></div>
+          <div class="space-y-1.5 text-xs">
+            <div class="flex justify-between"><span>Pre-Session Stress</span><span class="tabular-nums font-bold">${preAvg} / 5</span></div>
+            <div class="w-full h-2.5 rounded-full bg-slate-200 overflow-hidden"><div class="h-full bg-amber-500" style="width:${Math.round((Number(preAvg) / 5) * 100)}%"></div></div>
+            <div class="flex justify-between pt-1"><span>Post-Session Stress</span><span class="tabular-nums font-bold">${postAvg} / 5</span></div>
+            <div class="w-full h-2.5 rounded-full bg-slate-200 overflow-hidden"><div class="h-full bg-teal-600" style="width:${Math.round((Number(postAvg) / 5) * 100)}%"></div></div>
           </div>
         </div>
-        <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
-          <div class="text-xs font-extrabold uppercase tracking-wider text-indigo-800">Status Tier Distribution</div>
-          ${['High Distress', 'Moderate', 'Calm / Ready'].map((t) => {
-            const cnt = rows.filter((r) => classifyTier(r) === t).length;
-            const pct = rows.length ? Math.round((cnt / rows.length) * 100) : 0;
-            return `<div class="flex justify-between text-xs py-1 border-b border-slate-200/70 last:border-b-0 tabular-nums"><span class="font-semibold text-slate-700">${t}</span><span class="font-bold text-slate-900">${cnt} (${pct}%)</span></div>`;
-          }).join('')}
+
+        <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-3">
+          <div class="text-xs font-extrabold uppercase tracking-wider text-deped-900">Grade Distribution &amp; Exercise Helpfulness</div>
+          <div class="grid grid-cols-3 gap-2 text-center">
+            <div class="p-2.5 rounded-xl bg-white border border-slate-200"><div class="text-lg font-extrabold text-slate-900 tabular-nums">${grade11Count}</div><div class="text-[11px] text-slate-500">Grade 11</div></div>
+            <div class="p-2.5 rounded-xl bg-white border border-slate-200"><div class="text-lg font-extrabold text-slate-900 tabular-nums">${grade12Count}</div><div class="text-[11px] text-slate-500">Grade 12</div></div>
+            <div class="p-2.5 rounded-xl bg-white border border-slate-200"><div class="text-lg font-extrabold text-emerald-700 tabular-nums">${helpfulPct}%</div><div class="text-[11px] text-slate-500">Rated Helpful</div></div>
+          </div>
+          <p class="text-xs text-slate-600 leading-relaxed">
+            Talk Requests Logged: <strong>${talkRequests.length}</strong> • Parent/Learner Meeting Invites Sent: <strong>${meetingInvites.length}</strong>.
+          </p>
         </div>
       `;
 
-      const moodCounts = {};
-      const toolCounts = {};
+      const stressorMap = {};
+      const toolMap = {};
       rows.forEach((r) => {
-        if (r.mood) moodCounts[r.mood] = (moodCounts[r.mood] || 0) + 1;
-        if (r.tool) toolCounts[r.tool] = (toolCounts[r.tool] || 0) + 1;
+        stressorMap[r.stressor || 'Unspecified'] = (stressorMap[r.stressor || 'Unspecified'] || 0) + 1;
+        toolMap[r.tool || 'Status Check-In'] = (toolMap[r.tool || 'Status Check-In'] || 0) + 1;
       });
 
-      const renderMiniBreakdown = (title, obj) => {
-        const entries = Object.entries(obj).sort((a, b) => b[1] - a[1]);
+      const renderMiniBars = (title, mapObj, barColor) => {
+        const list = Object.entries(mapObj).sort((a, b) => b[1] - a[1]);
+        const max = Math.max(...list.map(([, v]) => v), 1);
         return `
-          <div class="p-4 rounded-xl bg-white border border-slate-200 space-y-2">
+          <div class="p-4 rounded-2xl border border-slate-200 space-y-2.5">
             <div class="text-xs font-extrabold uppercase tracking-wider text-slate-800">${title}</div>
-            ${entries.length
-              ? entries.map(([k, v]) => `<div class="flex justify-between text-xs py-1 border-b border-slate-100 last:border-b-0 tabular-nums"><span>${escapeHtml(k)}</span><span class="font-bold text-teal-800">${v}</span></div>`).join('')
-              : '<p class="text-xs text-slate-400">No entries yet.</p>'}
+            ${
+              list.length
+                ? list.map(([k, v]) => `
+                  <div class="space-y-1 text-xs">
+                    <div class="flex justify-between"><span>${escapeHtml(k)}</span><span class="font-bold tabular-nums">${v}</span></div>
+                    <div class="w-full h-2 rounded-full bg-slate-100 overflow-hidden"><div class="h-full ${barColor}" style="width:${Math.round((v / max) * 100)}%"></div></div>
+                  </div>
+                `).join('')
+                : '<p class="text-xs text-slate-400">No entries recorded.</p>'
+            }
           </div>
         `;
       };
 
       document.getElementById('reportBreakdownLists').innerHTML =
-        renderMiniBreakdown('Reported Moods', moodCounts) + renderMiniBreakdown('Exercises Practiced', toolCounts);
+        renderMiniBars('Reported Stressors Breakdown', stressorMap, 'bg-deped-800') +
+        renderMiniBars('Pop-Up Exercises Used', toolMap, 'bg-teal-600');
 
-      document.getElementById('reportTableBody').innerHTML = rows.length
+      const tbody = document.getElementById('reportTableBody');
+      tbody.innerHTML = rows.length
         ? rows.map((r) => `
           <tr>
-            <td class="py-2 px-3 tabular-nums whitespace-nowrap">${escapeHtml(r.dateISO || '')}</td>
-            <td class="py-2 px-3 font-semibold">${escapeHtml(r.studentName || '')}</td>
-            <td class="py-2 px-3">${escapeHtml(r.gradeLevel || '')}</td>
-            <td class="py-2 px-3">${escapeHtml(r.mood || '')}</td>
-            <td class="py-2 px-3">${escapeHtml(r.stressor || '')}</td>
-            <td class="py-2 px-3 tabular-nums">${escapeHtml(r.preStress)} → ${escapeHtml(r.postStress)}</td>
-            <td class="py-2 px-3">${escapeHtml(r.tool || '')}</td>
-            <td class="py-2 px-3">${escapeHtml(r.helpful || '—')}</td>
+            <td class="py-2 px-3 tabular-nums">${escapeHtml(r.dateISO || '')}</td>
+            <td class="py-2 px-3 font-semibold">${escapeHtml(r.studentName)}</td>
+            <td class="py-2 px-3">${escapeHtml(r.gradeLevel)}</td>
+            <td class="py-2 px-3">${escapeHtml(r.mood)}</td>
+            <td class="py-2 px-3">${escapeHtml(r.stressor)}</td>
+            <td class="py-2 px-3 tabular-nums font-bold">${r.preStress} → ${r.postStress}</td>
+            <td class="py-2 px-3">${escapeHtml(r.tool)}</td>
+            <td class="py-2 px-3">${escapeHtml(r.helpful || 'Yes')}</td>
           </tr>
         `).join('')
-        : '<tr><td colspan="8" class="py-4 text-center text-slate-400">No check-in records to display.</td></tr>';
+        : '<tr><td colspan="8" class="py-4 text-center text-slate-400">No check-in rows in current filter.</td></tr>';
 
-      modal.classList.remove('hidden');
+      document.getElementById('reportModal').classList.remove('hidden');
     }
 
     function closeConsolidatedReportModal() {
-      document.getElementById('reportModal')?.classList.add('hidden');
+      document.getElementById('reportModal').classList.add('hidden');
     }
 
     function downloadReportHtml() {
-      const modal = document.getElementById('reportModal');
-      if (!modal) return;
-      const htmlDoc = `<!DOCTYPE html><html><head><meta charset="UTF-8"><title>KalingaSHS Consolidated Report</title><style>body{font-family:Inter,Arial,sans-serif;padding:24px;color:#0f172a}table{width:100%;border-collapse:collapse;margin-top:12px}th,td{border:1px solid #cbd5e1;padding:8px;text-align:left;font-size:12px}th{background:#f1f5f9}</style></head><body><h2>KalingaSHS Consolidated Report — Pila Senior High School</h2>${modal.innerHTML}</body></html>`;
+      const modalContent = document.querySelector('#reportModal > div');
+      if (!modalContent) return;
+      const htmlDoc = `<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><title>KalingaSHS Consolidated Report — Pila SHS</title><script src="https://cdn.tailwindcss.com"><\/script></head><body class="p-6 bg-white text-slate-900">${modalContent.innerHTML}</body></html>`;
       const blob = new Blob([htmlDoc], { type: 'text/html;charset=utf-8;' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = 'kalingashs_consolidated_report.html';
+      a.download = `KalingaSHS_Consolidated_Report_${new Date().toISOString().split('T')[0]}.html`;
+      document.body.appendChild(a);
       a.click();
+      document.body.removeChild(a);
       URL.revokeObjectURL(url);
-      showToast('Downloaded Consolidated Report HTML.', 'success');
+      showToast('Downloaded standalone Consolidated Report HTML.', 'success');
     }
 
+    // ==================== CSV EXPORT & HELPLINE MODALS ====================
     function openCsvFilterModal() {
       document.getElementById('csvFilterModal').classList.remove('hidden');
     }
-
     function closeCsvFilterModal() {
       document.getElementById('csvFilterModal').classList.add('hidden');
     }
 
     function downloadFilteredCsv() {
-      const gradeFilter = document.getElementById('csvGradeFilter').value;
-      const startDate = document.getElementById('csvStartDate').value;
-      const endDate = document.getElementById('csvEndDate').value;
+      const g = document.getElementById('csvGradeFilter').value;
+      const start = document.getElementById('csvStartDate').value;
+      const end = document.getElementById('csvEndDate').value;
 
       const filtered = studentLogs.filter((r) => {
-        if (gradeFilter !== 'ALL' && r.gradeLevel !== gradeFilter) return false;
-        const d = r.dateISO || '';
-        if (startDate && d && d < startDate) return false;
-        if (endDate && d && d > endDate) return false;
+        if (g !== 'ALL' && r.gradeLevel !== g) return false;
+        if (start && (r.dateISO || '') < start) return false;
+        if (end && (r.dateISO || '') > end) return false;
         return true;
       });
 
-      const headers = ['Date', 'LRN', 'Learner Name', 'Grade', 'Sex', 'Mood', 'Stressor', 'PreStress', 'PostStress', 'Tier', 'Tool', 'Helpful', 'Parent', 'ParentPhone'];
-      const lines = [headers.join(',')];
+      const headers = ['Date', 'Time', 'Student Name', 'LRN', 'Grade Level', 'Sex', 'Mood', 'Stressor', 'Energy (1-5)', 'Pre-Stress (1-5)', 'Post-Stress (1-5)', 'Exercise Used', 'Helpful', 'Parent/Guardian', 'Parent Phone'];
+      const escapeCsv = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
+      const lines = [headers.map(escapeCsv).join(',')];
+
       filtered.forEach((r) => {
-        const vals = [
-          r.dateISO || '', r.lrn || '', r.studentName, r.gradeLevel, r.sex || '', r.mood, r.stressor,
-          r.preStress, r.postStress, classifyTier(r), r.tool, r.helpful || '', r.parentName || '', r.parentPhone || ''
-        ].map((v) => `"${String(v ?? '').replace(/"/g, '""')}"`);
-        lines.push(vals.join(','));
+        lines.push([
+          r.dateISO || '', r.time || '', r.studentName, r.lrn || '', r.gradeLevel, r.sex || '',
+          r.mood, r.stressor, r.energy, r.preStress, r.postStress, r.tool, r.helpful || 'Yes',
+          r.parentName || '', r.parentPhone || ''
+        ].map(escapeCsv).join(','));
       });
 
       const blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = 'kalingashs_pila_shs_consolidation.csv';
+      a.download = `KalingaSHS_PilaSHS_342358_${new Date().toISOString().split('T')[0]}.csv`;
+      document.body.appendChild(a);
       a.click();
+      document.body.removeChild(a);
       URL.revokeObjectURL(url);
       closeCsvFilterModal();
-      showToast(`Exported ${filtered.length} record(s) to CSV.`, 'success');
+      showToast(`Exported ${filtered.length} row(s) to CSV.`, 'success');
     }
 
-    function openSupportModal() {
-      document.getElementById('supportModal').classList.remove('hidden');
-    }
+    function openSupportModal() { document.getElementById('supportModal').classList.remove('hidden'); }
+    function closeSupportModal() { document.getElementById('supportModal').classList.add('hidden'); }
 
-    function closeSupportModal() {
-      document.getElementById('supportModal').classList.add('hidden');
-    }
-
+    // ==================== TOAST (AUTO-FADES AFTER 5 SECONDS) & ESCAPE ====================
     function showToast(msg, type = 'success') {
-      const box = document.getElementById('toastBanner');
+      const banner = document.getElementById('toastBanner');
       const inner = document.getElementById('toastInner');
-      document.getElementById('toastText').textContent = msg;
-      inner.className = 'rounded-xl px-4 py-3 text-xs sm:text-sm font-medium flex items-center justify-between gap-3 border ';
-      if (type === 'success') inner.className += 'bg-teal-50 text-teal-950 border-teal-200';
-      else if (type === 'warn') inner.className += 'bg-amber-50 text-amber-950 border-amber-200';
-      else inner.className += 'bg-rose-50 text-rose-950 border-rose-200';
-      box.classList.remove('hidden');
-
-      if (toastTimeout) clearTimeout(toastTimeout);
+      const text = document.getElementById('toastText');
+      if (!banner || !inner || !text) return;
+      if (toastTimeout) {
+        clearTimeout(toastTimeout);
+        toastTimeout = null;
+      }
+      text.textContent = msg;
+      banner.classList.remove('hidden');
+      if (type === 'error') {
+        inner.className = 'rounded-xl px-4 py-3 text-xs sm:text-sm font-medium flex items-center justify-between gap-3 border bg-rose-50 text-rose-900 border-rose-200 transition-opacity duration-300';
+      } else if (type === 'warn') {
+        inner.className = 'rounded-xl px-4 py-3 text-xs sm:text-sm font-medium flex items-center justify-between gap-3 border bg-amber-50 text-amber-950 border-amber-200 transition-opacity duration-300';
+      } else {
+        inner.className = 'rounded-xl px-4 py-3 text-xs sm:text-sm font-medium flex items-center justify-between gap-3 border bg-teal-50 text-teal-950 border-teal-200 transition-opacity duration-300';
+      }
       toastTimeout = setTimeout(() => {
         hideToast();
       }, 5000);
@@ -4792,7 +5306,7 @@
         clearTimeout(toastTimeout);
         toastTimeout = null;
       }
-      document.getElementById('toastBanner').classList.add('hidden');
+      document.getElementById('toastBanner')?.classList.add('hidden');
     }
 
     function escapeHtml(str) {
@@ -4800,7 +5314,8 @@
         .replace(/&/g, '&amp;')
         .replace(/</g, '&lt;')
         .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;');
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
     }
   </script>
 </body>
