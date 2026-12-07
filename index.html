@@ -647,6 +647,33 @@
       </div>
     </section>
 
+    <!-- Pending Talk Feedback Prompt Banner (Appears when Teacher marks Talk Done) -->
+    <section id="studentTalkEvalPromptBanner" class="hidden rounded-2xl border-2 border-teal-400 bg-gradient-to-r from-teal-50 via-white to-amber-50 p-4 sm:p-5 shadow-2xs space-y-3">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div class="space-y-1">
+          <div class="flex items-center gap-2 flex-wrap">
+            <span class="text-[11px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-teal-700 text-white">
+              Talk Completed • Share How It Felt
+            </span>
+            <span id="stuPendingEvalMeta" class="text-xs font-semibold text-teal-900"></span>
+          </div>
+          <h3 id="stuPendingEvalTitle" class="text-sm sm:text-base font-extrabold text-slate-900">
+            How did you feel about your recent talk?
+          </h3>
+          <p class="text-xs text-slate-600">
+            Tap an emoji (Bad to Very Good) and pick a preset note or write your own feedback for your teacher/guidance designate.
+          </p>
+        </div>
+        <button
+          id="stuOpenEvalBtn"
+          type="button"
+          class="px-4 py-2.5 rounded-xl bg-teal-700 hover:bg-teal-800 text-white text-xs sm:text-sm font-bold cursor-pointer shrink-0 transition"
+        >
+          Rate &amp; Share Feedback ✨
+        </button>
+      </div>
+    </section>
+
     <!-- A. CLICKABLE & DRAGGABLE STATUS CHECKER + ILLUSTRATED VISUAL COMPANION -->
     <section class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
       <!-- Left: Status Sliders, Chips & "Tell Your Truth" -->
@@ -1295,6 +1322,27 @@
       <div id="teacherTalkQueue" class="space-y-4"></div>
     </section>
 
+    <!-- Administrator: Separate Clickable Section for Pending & Done Talks + Student Evaluation -->
+    <section id="adminTalksOverviewLauncher" class="hidden bg-white rounded-2xl border border-slate-200 p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div class="space-y-1">
+        <div class="flex items-center gap-2 flex-wrap">
+          <span class="text-[11px] font-extrabold uppercase tracking-wider text-indigo-700">Administrator • Talk Monitoring &amp; Student Feedback</span>
+          <span id="adminTalksCountsBadge" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-indigo-50 text-indigo-900 border border-indigo-200 tabular-nums">
+            0 Pending • 0 Done
+          </span>
+        </div>
+        <h3 class="text-base font-extrabold text-slate-900">Pending &amp; Completed Talks with Student Talk Evaluations</h3>
+        <p class="text-xs text-slate-500">Click to open the dedicated window viewing pending talks, completed talks, and how each learner felt &amp; commented after their session.</p>
+      </div>
+      <button
+        type="button"
+        onclick="openAdminTalksOverviewModal()"
+        class="px-4 py-2.5 rounded-xl bg-indigo-700 hover:bg-indigo-800 text-white text-xs sm:text-sm font-bold cursor-pointer shrink-0 transition"
+      >
+        Open Talks &amp; Evaluations ↗
+      </button>
+    </section>
+
     <!-- Administrator: Separate Window Launcher for Consolidated Student Status Table -->
     <section id="adminConsolidatedWindowLauncher" class="hidden bg-white rounded-2xl border border-slate-200 p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
       <div>
@@ -1416,6 +1464,82 @@
       </div>
     </section>
   </main>
+
+  <!-- ==================== POST-TALK STUDENT EVALUATION MODAL ==================== -->
+  <div id="talkEvaluationModal" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-2xs flex items-center justify-center p-4 overflow-y-auto" role="dialog" aria-modal="true">
+    <div class="bg-white rounded-2xl max-w-lg w-full border border-slate-200 shadow-2xl p-5 sm:p-6 space-y-4 my-6">
+      <div class="flex items-start justify-between gap-3 border-b border-slate-100 pb-3">
+        <div>
+          <span class="text-[11px] font-extrabold uppercase tracking-wider text-teal-700">Post-Talk Student Check-In</span>
+          <h3 class="text-lg font-extrabold text-slate-900">How did your talk feel?</h3>
+          <p id="talkEvalSubtitle" class="text-xs text-slate-500 mt-0.5">Session with Teacher / Guidance Designate</p>
+        </div>
+        <button type="button" onclick="closeTalkEvaluationModal()" class="text-slate-400 hover:text-slate-700 font-bold text-lg px-2 cursor-pointer">✕</button>
+      </div>
+
+      <form onsubmit="submitStudentTalkEvaluation(event)" class="space-y-4 text-xs">
+        <div class="space-y-2">
+          <label class="block font-bold text-slate-800">1. Tap the emoji that represents how you feel about the talk *</label>
+          <div id="talkEvalEmojiGrid" class="grid grid-cols-5 gap-2"></div>
+        </div>
+
+        <div class="space-y-2">
+          <label class="block font-bold text-slate-800">2. Choose a quick preset message (or edit / write your own below)</label>
+          <div id="talkEvalPresetChips" class="flex flex-wrap gap-1.5"></div>
+        </div>
+
+        <div class="space-y-1.5">
+          <label for="talkEvalMessageInput" class="block font-bold text-slate-800">Your Message on the Talk (Preset or Personal) *</label>
+          <textarea
+            id="talkEvalMessageInput"
+            rows="3"
+            maxlength="400"
+            required
+            placeholder="Tap a preset above or type what you want to say about your talk..."
+            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-teal-600"
+          ></textarea>
+          <p class="text-[11px] text-slate-500">
+            Your feedback is shared with the teacher/guidance designate you talked with and visible in the Administrator's talk summary.
+          </p>
+        </div>
+
+        <div class="flex items-center justify-end gap-2 pt-2 border-t border-slate-100">
+          <button type="button" onclick="closeTalkEvaluationModal()" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold cursor-pointer">
+            Later
+          </button>
+          <button type="submit" class="px-5 py-2.5 rounded-xl bg-teal-700 hover:bg-teal-800 text-white font-bold cursor-pointer">
+            Submit Talk Feedback ✓
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== ADMINISTRATOR: PENDING & DONE TALKS + STUDENT EVALUATIONS MODAL ==================== -->
+  <div id="adminTalksOverviewModal" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-2xs flex items-center justify-center p-4 overflow-y-auto" role="dialog" aria-modal="true">
+    <div class="bg-white rounded-2xl max-w-5xl w-full border border-slate-200 shadow-2xl p-5 sm:p-6 space-y-4 my-6 max-h-[90vh] overflow-y-auto">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-3">
+        <div>
+          <span class="text-[11px] font-extrabold uppercase tracking-wider text-indigo-700">Administrator • Talk Monitoring &amp; Student Feedback</span>
+          <h3 class="text-lg font-extrabold text-slate-900">Pending &amp; Completed Talks with Student Evaluations</h3>
+          <p class="text-xs text-slate-500">Pila Senior High School (School ID: 342358)</p>
+        </div>
+        <div class="flex items-center gap-2 flex-wrap">
+          <div class="inline-flex p-1 rounded-xl bg-slate-100 border border-slate-200 text-xs font-bold">
+            <button id="admTalkTabAll" type="button" onclick="setAdminTalkOverviewTab('ALL')" class="px-3 py-1.5 rounded-lg bg-white text-deped-950 shadow-2xs cursor-pointer">All</button>
+            <button id="admTalkTabPending" type="button" onclick="setAdminTalkOverviewTab('PENDING')" class="px-3 py-1.5 rounded-lg text-slate-600 hover:text-slate-900 cursor-pointer">Pending / Active</button>
+            <button id="admTalkTabDone" type="button" onclick="setAdminTalkOverviewTab('DONE')" class="px-3 py-1.5 rounded-lg text-slate-600 hover:text-slate-900 cursor-pointer">Done Talks</button>
+          </div>
+          <button type="button" onclick="closeAdminTalksOverviewModal()" class="px-3.5 py-1.5 rounded-xl bg-deped-900 hover:bg-deped-800 text-white text-xs font-bold cursor-pointer">
+            Close ✕
+          </button>
+        </div>
+      </div>
+
+      <div id="adminTalksOverviewSummary" class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs"></div>
+      <div id="adminTalksOverviewList" class="space-y-3"></div>
+    </div>
+  </div>
 
   <!-- ==================== POP-UP EXERCISE MODAL ==================== -->
   <div id="popupModal" class="hidden fixed inset-0 z-50 bg-slate-950/55 backdrop-blur-2xs flex items-center justify-center p-4" role="dialog" aria-modal="true">
@@ -1795,6 +1919,8 @@
 
       <div id="notifDetailBody" class="space-y-2.5 text-xs text-slate-700 bg-slate-50 rounded-xl p-4 border border-slate-200 leading-relaxed"></div>
 
+      <div id="notifDetailActionWrap" class="hidden"></div>
+
       <div class="flex justify-end pt-1">
         <button type="button" onclick="closeNotificationDetailModal()" class="px-4 py-2 rounded-xl bg-deped-900 hover:bg-deped-800 text-white text-xs font-bold cursor-pointer">
           Close
@@ -1911,6 +2037,22 @@
       'Others'
     ];
 
+    const TALK_EVAL_RATINGS = [
+      { score: 1, emoji: '😞', label: 'Bad' },
+      { score: 2, emoji: '😕', label: 'Not Great' },
+      { score: 3, emoji: '😐', label: 'Okay' },
+      { score: 4, emoji: '🙂', label: 'Good' },
+      { score: 5, emoji: '😄', label: 'Very Good' }
+    ];
+
+    const TALK_EVAL_PRESETS = [
+      'Salamat po, gumaan ang pakiramdam ko pagkatapos naming mag-usap.',
+      'Naging malinaw sa akin ang susunod kong hakbang at nakatulong ang payo.',
+      'Naramdaman kong ligtas akong makapagbahagi nang walang panghuhusga.',
+      'Medyo mabigat pa rin, pero nakatulong na may nakikinig sa akin.',
+      'Kailangan ko pa po ng isa pang follow-up talk sa susunod.'
+    ];
+
     let accounts = [];
     let currentUser = null;
     let studentLogs = [];
@@ -1938,6 +2080,11 @@
     let studentAnonMode = false;
     let pendingTalkFormDraft = null;
     let completedRapidHeeadsss = null;
+
+    let evaluatingTalkReqId = null;
+    let chosenTalkEvalScore = 5;
+    let autoPromptedEvalIds = new Set();
+    let adminTalkOverviewTab = 'ALL';
 
     const RAPID_HEEADSSS_ITEMS = [
       { num: 1, text: 'Ikaw ba ay nakaranas ng pananakit o pananakot sa inyong tahanan/bahay?', critical: true },
@@ -2242,7 +2389,12 @@
             const ownerDel = deletedAccountUsernames.has(String(r.owner || '').trim().toLowerCase());
             const recDel = deletedAccountUsernames.has(String(r.recipientUsername || '').trim().toLowerCase());
             if (!ownerDel && !recDel) {
-              byId.set(rid, r);
+              const localPrev = byId.get(rid);
+              if (localPrev && localPrev.studentEvaluation && !r.studentEvaluation) {
+                byId.set(rid, { ...r, studentEvaluation: localPrev.studentEvaluation });
+              } else {
+                byId.set(rid, r);
+              }
             }
           });
           talkRequests = Array.from(byId.values()).sort((a, b) => Number(b.id || 0) - Number(a.id || 0));
@@ -2266,6 +2418,7 @@
           } else {
             renderMyLogs();
             renderMyRequests();
+            checkStudentPendingTalkEvaluations();
           }
         }
       } catch (err) {}
@@ -2811,6 +2964,7 @@
         renderMyRequests();
         renderNotificationsBell();
         syncEmailLink();
+        checkStudentPendingTalkEvaluations();
       } else {
         stuSec.classList.add('hidden');
         tchSec.classList.remove('hidden');
@@ -2832,19 +2986,23 @@
 
         const adminPanel = document.getElementById('adminUserPanel');
         const adminWindowCard = document.getElementById('adminConsolidatedWindowLauncher');
+        const adminTalksCard = document.getElementById('adminTalksOverviewLauncher');
         const teacherStatsSec = document.getElementById('teacherStatsPanel');
 
         if (isAdminUser(currentUser)) {
           if (adminPanel) adminPanel.classList.remove('hidden');
           if (adminWindowCard) adminWindowCard.classList.remove('hidden');
+          if (adminTalksCard) adminTalksCard.classList.remove('hidden');
           if (teacherStatsSec) teacherStatsSec.classList.add('hidden');
         } else if (isTeacherOnlyUser(currentUser)) {
           if (adminPanel) adminPanel.classList.add('hidden');
           if (adminWindowCard) adminWindowCard.classList.add('hidden');
+          if (adminTalksCard) adminTalksCard.classList.add('hidden');
           if (teacherStatsSec) teacherStatsSec.classList.remove('hidden');
         } else {
           if (adminPanel) adminPanel.classList.add('hidden');
           if (adminWindowCard) adminWindowCard.classList.add('hidden');
+          if (adminTalksCard) adminTalksCard.classList.add('hidden');
           if (teacherStatsSec) teacherStatsSec.classList.add('hidden');
         }
 
@@ -2917,11 +3075,14 @@
           const st = r.caseStatus || 'New';
           if (isMine && (st === 'Accepted' || st === 'Declined' || st === 'Talk Done')) {
             const ts = parseNotificationTimestamp(r.updatedAt || r.id, r.dateISO);
+            const hasEval = Boolean(r.studentEvaluation);
             list.push({
               id: `notif_req_${r.id}_${st}`,
+              reqId: st === 'Talk Done' ? String(r.id) : '',
+              hasEval,
               ts,
               timeLabel: formatNotificationTimeLabel(ts),
-              badge: st === 'Accepted' ? 'Accepted' : st === 'Declined' ? 'Declined' : 'Completed',
+              badge: st === 'Accepted' ? 'Accepted' : st === 'Declined' ? 'Declined' : (hasEval ? 'Done • Evaluated' : 'Done • Rate Talk'),
               badgeCls: st === 'Accepted'
                 ? 'bg-emerald-100 text-emerald-900'
                 : st === 'Declined'
@@ -2932,7 +3093,9 @@
                 ? `Accepted your talk request (${r.note || 'Check-in'})`
                 : st === 'Declined'
                 ? `Declined your talk request (${r.note || 'Check-in'})`
-                : `Marked your talk session as done`,
+                : (hasEval
+                  ? `Marked your talk session as done — You rated it ${r.studentEvaluation.emoji} ${r.studentEvaluation.label}`
+                  : `Marked your talk session as done — Tap to share how you felt about the talk!`),
               when: r.time || r.dateISO || 'Scheduled school slot',
               where: r.mode || 'Pila SHS Guidance / Faculty Room'
             });
@@ -2977,6 +3140,21 @@
               where: r.mode || 'Pila SHS Guidance / Faculty Room'
             });
           }
+          if (r.studentEvaluation) {
+            const ev = r.studentEvaluation;
+            const evTs = parseNotificationTimestamp(ev.submittedAt || r.updatedAt || r.id, r.dateISO);
+            list.push({
+              id: `notif_adm_eval_${r.id}`,
+              ts: evTs,
+              timeLabel: formatNotificationTimeLabel(evTs),
+              badge: `Feedback ${ev.emoji}`,
+              badgeCls: 'bg-amber-100 text-amber-950',
+              who: `${r.studentName || 'Student'} → ${r.withPerson || 'Faculty'}`,
+              what: `Rated talk "${ev.label}" (${ev.emoji}): "${ev.message}"`,
+              when: r.time || r.dateISO || 'After talk',
+              where: r.mode || 'Pila SHS Guidance / Faculty Room'
+            });
+          }
         });
 
         meetingInvites.forEach((inv) => {
@@ -3008,6 +3186,21 @@
             when: r.time || r.dateISO || 'Mon–Fri, 8:00 AM–3:00 PM',
             where: r.mode || 'In-Person at Guidance / Faculty Room'
           });
+          if (r.studentEvaluation) {
+            const ev = r.studentEvaluation;
+            const evTs = parseNotificationTimestamp(ev.submittedAt || r.updatedAt || r.id, r.dateISO);
+            list.push({
+              id: `notif_tch_eval_${r.id}`,
+              ts: evTs,
+              timeLabel: formatNotificationTimeLabel(evTs),
+              badge: `Talk Feedback ${ev.emoji}`,
+              badgeCls: 'bg-teal-100 text-teal-900',
+              who: `${r.studentName || 'Student'} (${r.gradeLevel || 'SHS'})`,
+              what: `Shared talk feedback (${ev.emoji} ${ev.label}): "${ev.message}"`,
+              when: r.time || r.dateISO || 'After talk',
+              where: r.mode || 'In-Person at Guidance / Faculty Room'
+            });
+          }
         });
 
         meetingInvites.forEach((inv) => {
@@ -3097,6 +3290,7 @@
       const titleEl = document.getElementById('notifDetailTitle');
       const timeAgoEl = document.getElementById('notifDetailTimeAgo');
       const bodyEl = document.getElementById('notifDetailBody');
+      const actionWrap = document.getElementById('notifDetailActionWrap');
 
       if (badgeEl) {
         badgeEl.textContent = target.badge;
@@ -3120,6 +3314,24 @@
           <div><strong class="text-slate-900">When:</strong> ${escapeHtml(target.when)}</div>
           <div><strong class="text-slate-900">Where:</strong> ${escapeHtml(target.where)}</div>
         `;
+      }
+
+      if (actionWrap) {
+        if (currentUser && currentUser.role === 'student' && target.reqId) {
+          actionWrap.innerHTML = `
+            <button
+              type="button"
+              onclick="closeNotificationDetailModal(); openTalkEvaluationModal('${escapeHtml(target.reqId)}');"
+              class="w-full py-2.5 rounded-xl bg-teal-700 hover:bg-teal-800 text-white text-xs font-bold cursor-pointer transition"
+            >
+              ${target.hasEval ? 'Update My Talk Feedback ✨' : 'Rate & Share Feedback on This Talk ✨'}
+            </button>
+          `;
+          actionWrap.classList.remove('hidden');
+        } else {
+          actionWrap.innerHTML = '';
+          actionWrap.classList.add('hidden');
+        }
       }
 
       if (modal) modal.classList.remove('hidden');
@@ -4120,14 +4332,166 @@
       document.getElementById('teacherHeeadsssModal')?.classList.add('hidden');
     }
 
+    // ==================== POST-TALK STUDENT EVALUATION ====================
+    function getMyTalkRequestsForStudent() {
+      if (!currentUser || currentUser.role !== 'student') return [];
+      const myU = String(currentUser.username || '').toLowerCase();
+      const myName = `${currentUser.firstName} ${currentUser.lastName}`.toLowerCase();
+      return talkRequests.filter(
+        (r) => String(r.owner || '').toLowerCase() === myU || String(r.studentName || '').toLowerCase() === myName
+      );
+    }
+
+    function checkStudentPendingTalkEvaluations() {
+      const banner = document.getElementById('studentTalkEvalPromptBanner');
+      if (!banner) return;
+      if (!currentUser || currentUser.role !== 'student') {
+        banner.classList.add('hidden');
+        return;
+      }
+
+      const mine = getMyTalkRequestsForStudent();
+      const pendingEvalReq = mine.find((r) => (r.caseStatus || '') === 'Talk Done' && !r.studentEvaluation);
+
+      if (!pendingEvalReq) {
+        banner.classList.add('hidden');
+        return;
+      }
+
+      document.getElementById('stuPendingEvalMeta').textContent = `With ${pendingEvalReq.withPerson} • ${pendingEvalReq.time || pendingEvalReq.dateISO || ''}`;
+      document.getElementById('stuPendingEvalTitle').textContent = `How did you feel about your talk with ${pendingEvalReq.withPerson}?`;
+      const btn = document.getElementById('stuOpenEvalBtn');
+      if (btn) {
+        btn.onclick = () => openTalkEvaluationModal(String(pendingEvalReq.id));
+      }
+      banner.classList.remove('hidden');
+
+      const reqKey = String(pendingEvalReq.id);
+      if (!autoPromptedEvalIds.has(reqKey)) {
+        autoPromptedEvalIds.add(reqKey);
+        openTalkEvaluationModal(reqKey);
+      }
+    }
+
+    function openTalkEvaluationModal(reqId) {
+      const target = talkRequests.find((r) => String(r.id) === String(reqId));
+      if (!target) return;
+      evaluatingTalkReqId = String(target.id);
+      const existing = target.studentEvaluation || null;
+      chosenTalkEvalScore = existing && existing.score ? Number(existing.score) : 5;
+
+      document.getElementById('talkEvalSubtitle').textContent =
+        `Talk with ${target.withPerson || 'Teacher / Guidance Designate'} (${target.time || target.dateISO || 'Completed Session'})`;
+
+      renderTalkEvalEmojis();
+      renderTalkEvalPresets();
+
+      const msgInput = document.getElementById('talkEvalMessageInput');
+      if (msgInput) {
+        msgInput.value = existing && existing.message ? existing.message : TALK_EVAL_PRESETS[0];
+      }
+
+      document.getElementById('talkEvaluationModal')?.classList.remove('hidden');
+    }
+
+    function closeTalkEvaluationModal() {
+      evaluatingTalkReqId = null;
+      document.getElementById('talkEvaluationModal')?.classList.add('hidden');
+    }
+
+    function renderTalkEvalEmojis() {
+      const grid = document.getElementById('talkEvalEmojiGrid');
+      if (!grid) return;
+      grid.innerHTML = TALK_EVAL_RATINGS.map((item) => {
+        const active = Number(item.score) === Number(chosenTalkEvalScore);
+        return `
+          <button
+            type="button"
+            onclick="selectTalkEvalEmoji(${item.score})"
+            class="p-2.5 rounded-xl border text-center transition cursor-pointer flex flex-col items-center justify-center gap-1 ${
+              active
+                ? 'border-2 border-teal-600 bg-teal-50 text-teal-950 shadow-2xs scale-105'
+                : 'border-slate-200 bg-white hover:bg-slate-50 text-slate-700'
+            }"
+          >
+            <span class="text-2xl leading-none">${item.emoji}</span>
+            <span class="text-[10px] sm:text-[11px] font-bold leading-tight">${escapeHtml(item.label)}</span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function selectTalkEvalEmoji(score) {
+      chosenTalkEvalScore = Number(score);
+      renderTalkEvalEmojis();
+    }
+
+    function renderTalkEvalPresets() {
+      const wrap = document.getElementById('talkEvalPresetChips');
+      if (!wrap) return;
+      wrap.innerHTML = TALK_EVAL_PRESETS.map((txt, idx) => `
+        <button
+          type="button"
+          onclick="applyTalkEvalPreset(${idx})"
+          class="text-left px-3 py-1.5 rounded-xl bg-slate-50 hover:bg-teal-50 text-slate-700 hover:text-teal-950 border border-slate-200 hover:border-teal-300 text-[11px] font-medium cursor-pointer transition"
+        >
+          “${escapeHtml(txt)}”
+        </button>
+      `).join('');
+    }
+
+    function applyTalkEvalPreset(idx) {
+      const txt = TALK_EVAL_PRESETS[idx];
+      const msgInput = document.getElementById('talkEvalMessageInput');
+      if (msgInput && txt) {
+        msgInput.value = txt;
+        msgInput.focus();
+      }
+    }
+
+    async function submitStudentTalkEvaluation(e) {
+      e.preventDefault();
+      if (!evaluatingTalkReqId || !currentUser) return;
+      const target = talkRequests.find((r) => String(r.id) === String(evaluatingTalkReqId));
+      if (!target) {
+        closeTalkEvaluationModal();
+        return;
+      }
+
+      const ratingObj = TALK_EVAL_RATINGS.find((x) => Number(x.score) === Number(chosenTalkEvalScore)) || TALK_EVAL_RATINGS[4];
+      const msg = (document.getElementById('talkEvalMessageInput')?.value || '').trim();
+      if (!msg) {
+        showToast('Please select a preset or write a short message about your talk.', 'warn');
+        return;
+      }
+
+      target.studentEvaluation = {
+        score: ratingObj.score,
+        emoji: ratingObj.emoji,
+        label: ratingObj.label,
+        message: msg,
+        submittedAt: Date.now()
+      };
+      target.updatedAt = Date.now();
+
+      persistData();
+      closeTalkEvaluationModal();
+      renderMyRequests();
+      checkStudentPendingTalkEvaluations();
+      renderNotificationsBell();
+      await pushToSheetCloud('requests', target);
+      showToast('Thank you! Your talk feedback has been shared.', 'success');
+    }
+
     function renderMyRequests() {
       if (!currentUser) return;
-      const mine = talkRequests.filter((r) => r.owner === currentUser.username);
+      const mine = getMyTalkRequestsForStudent();
       document.getElementById('myRequestCount').textContent = `${mine.length} request${mine.length === 1 ? '' : 's'} sent`;
       const list = document.getElementById('myRequestsList');
       list.innerHTML = '';
       mine.forEach((r) => {
         const status = r.caseStatus || 'Pending';
+        const ev = r.studentEvaluation || null;
         const statusNotice = status === 'Accepted'
           ? `Your talk request was accepted by ${r.withPerson} for ${r.time} (${r.mode}).`
           : status === 'Declined'
@@ -4136,15 +4500,31 @@
           ? `Your talk session with ${r.withPerson} is marked as completed.`
           : `Waiting for ${r.withPerson} to respond.`;
 
+        const evalBlock = status === 'Talk Done'
+          ? (ev
+            ? `<div class="mt-2 p-2.5 rounded-xl bg-white border border-teal-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                 <div class="text-[11px] text-slate-700">
+                   <span class="font-bold text-teal-900">Your Talk Feedback:</span> ${escapeHtml(ev.emoji)} <strong>${escapeHtml(ev.label)}</strong> — “${escapeHtml(ev.message)}”
+                 </div>
+                 <button type="button" onclick="openTalkEvaluationModal('${escapeHtml(String(r.id))}')" class="text-[11px] font-bold text-teal-700 hover:text-teal-900 underline cursor-pointer shrink-0">Edit Feedback</button>
+               </div>`
+            : `<div class="mt-2">
+                 <button type="button" onclick="openTalkEvaluationModal('${escapeHtml(String(r.id))}')" class="px-3 py-1.5 rounded-xl bg-teal-700 hover:bg-teal-800 text-white text-[11px] font-bold cursor-pointer transition">
+                   Rate &amp; Share Feedback on This Talk ✨
+                 </button>
+               </div>`)
+          : '';
+
         const div = document.createElement('div');
-        div.className = 'p-3 rounded-xl bg-teal-50/60 border border-teal-200 text-xs flex flex-col sm:flex-row sm:items-center justify-between gap-2';
+        div.className = 'p-3.5 rounded-xl bg-teal-50/60 border border-teal-200 text-xs flex flex-col sm:flex-row sm:items-start justify-between gap-2';
         div.innerHTML = `
-          <div>
+          <div class="flex-1 min-w-0">
             <span class="font-bold text-teal-950">${escapeHtml(r.withPerson)}</span> • <span class="text-slate-700">${escapeHtml(r.mode)} (${escapeHtml(r.time)})</span>
             <div class="text-slate-600 mt-0.5">${escapeHtml(r.note)}</div>
             <div class="text-[11px] font-semibold text-teal-900 mt-1">${escapeHtml(statusNotice)}</div>
+            ${evalBlock}
           </div>
-          <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-white text-teal-900 border border-teal-200 self-start sm:self-center">${escapeHtml(status)}</span>
+          <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-white text-teal-900 border border-teal-200 self-start shrink-0">${escapeHtml(status)}</span>
         `;
         list.appendChild(div);
       });
@@ -4268,6 +4648,13 @@
       }
 
       if (isAdminUser(currentUser)) {
+        const pendingCount = talkRequests.filter((r) => !r.caseStatus || r.caseStatus === 'Pending' || r.caseStatus === 'New' || r.caseStatus === 'Accepted').length;
+        const doneCount = talkRequests.filter((r) => r.caseStatus === 'Talk Done').length;
+        const evalCount = talkRequests.filter((r) => Boolean(r.studentEvaluation)).length;
+        const badgeEl = document.getElementById('adminTalksCountsBadge');
+        if (badgeEl) {
+          badgeEl.textContent = `${pendingCount} Pending/Active • ${doneCount} Done • ${evalCount} Evaluated`;
+        }
         renderConsolidatedTable(rows);
         renderAdminUsersTable();
       }
@@ -4382,6 +4769,19 @@
         ? `<div class="mt-2 p-2.5 rounded-lg bg-indigo-50 border border-indigo-200 text-[11px] text-indigo-950"><span class="font-bold">Shared Note (Opt-In):</span> "${escapeHtml(r.sharedTruth)}"</div>`
         : '';
 
+      const ev = r.studentEvaluation || null;
+      const studentEvalBlock = ev
+        ? `<div class="mt-2 p-2.5 rounded-xl bg-teal-50 border border-teal-200 text-[11px] text-teal-950 space-y-0.5">
+             <div class="flex items-center justify-between gap-2">
+               <span class="font-extrabold uppercase tracking-wider text-teal-800">Learner Post-Talk Feedback</span>
+               <span class="font-extrabold px-2 py-0.5 rounded-full bg-white border border-teal-200">${escapeHtml(ev.emoji)} ${escapeHtml(ev.label)}</span>
+             </div>
+             <p class="text-slate-800 pt-0.5">“${escapeHtml(ev.message)}”</p>
+           </div>`
+        : (status === 'Talk Done'
+          ? `<div class="mt-2 text-[11px] text-slate-500 italic">Awaiting learner's post-talk emoji &amp; message feedback.</div>`
+          : '');
+
       const rh = r.rapidHeeadsss || null;
       const critNums = rh && Array.isArray(rh.criticalYesItems)
         ? rh.criticalYesItems
@@ -4418,6 +4818,7 @@
             <p class="text-slate-700 pt-0.5">${escapeHtml(r.note || 'Requested a talk.')}</p>
             ${sharedBlock}
             ${heeadsssAlertBanner}
+            ${studentEvalBlock}
           </div>
           <div class="flex items-center justify-end gap-1.5 flex-wrap pt-2 border-t border-slate-200/80">
             <button type="button" onclick="updateTalkRequestStatus('${escapeHtml(String(r.id))}', 'Accepted')" class="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold cursor-pointer">Accept</button>
@@ -4476,6 +4877,125 @@
       queue.innerHTML = `<div class="grid grid-cols-1 md:grid-cols-2 gap-3">${list.map((r) => renderTalkRequestCard(r, allowDelete)).join('')}</div>`;
     }
 
+    // ==================== ADMINISTRATOR: PENDING & DONE TALKS + STUDENT EVALUATION MODAL ====================
+    function openAdminTalksOverviewModal() {
+      if (!isAdminUser(currentUser)) return;
+      adminTalkOverviewTab = 'ALL';
+      renderAdminTalksOverviewModal();
+      document.getElementById('adminTalksOverviewModal')?.classList.remove('hidden');
+    }
+
+    function closeAdminTalksOverviewModal() {
+      document.getElementById('adminTalksOverviewModal')?.classList.add('hidden');
+    }
+
+    function setAdminTalkOverviewTab(tab) {
+      adminTalkOverviewTab = tab;
+      renderAdminTalksOverviewModal();
+    }
+
+    function renderAdminTalksOverviewModal() {
+      if (!isAdminUser(currentUser)) return;
+      const summaryEl = document.getElementById('adminTalksOverviewSummary');
+      const listEl = document.getElementById('adminTalksOverviewList');
+      if (!summaryEl || !listEl) return;
+
+      const tabAll = document.getElementById('admTalkTabAll');
+      const tabPen = document.getElementById('admTalkTabPending');
+      const tabDon = document.getElementById('admTalkTabDone');
+      const activeCls = 'px-3 py-1.5 rounded-lg bg-white text-deped-950 shadow-2xs cursor-pointer';
+      const idleCls = 'px-3 py-1.5 rounded-lg text-slate-600 hover:text-slate-900 cursor-pointer';
+      if (tabAll) tabAll.className = adminTalkOverviewTab === 'ALL' ? activeCls : idleCls;
+      if (tabPen) tabPen.className = adminTalkOverviewTab === 'PENDING' ? activeCls : idleCls;
+      if (tabDon) tabDon.className = adminTalkOverviewTab === 'DONE' ? activeCls : idleCls;
+
+      const pendingItems = talkRequests.filter((r) => {
+        const st = r.caseStatus || 'Pending';
+        return st === 'Pending' || st === 'New' || st === 'On Queue' || st === 'Accepted';
+      });
+      const doneItems = talkRequests.filter((r) => (r.caseStatus || '') === 'Talk Done');
+      const evalItems = talkRequests.filter((r) => Boolean(r.studentEvaluation));
+      const avgScore = evalItems.length
+        ? (evalItems.reduce((s, r) => s + Number(r.studentEvaluation.score || 0), 0) / evalItems.length).toFixed(2)
+        : '—';
+
+      summaryEl.innerHTML = `
+        <div class="p-3 rounded-xl bg-amber-50 border border-amber-200">
+          <div class="text-[11px] font-bold uppercase text-amber-900">Pending / Active Talks</div>
+          <div class="text-xl font-extrabold text-amber-950 tabular-nums mt-0.5">${pendingItems.length}</div>
+        </div>
+        <div class="p-3 rounded-xl bg-teal-50 border border-teal-200">
+          <div class="text-[11px] font-bold uppercase text-teal-900">Completed Talks (Done)</div>
+          <div class="text-xl font-extrabold text-teal-950 tabular-nums mt-0.5">${doneItems.length}</div>
+        </div>
+        <div class="p-3 rounded-xl bg-indigo-50 border border-indigo-200">
+          <div class="text-[11px] font-bold uppercase text-indigo-900">Student Evaluations</div>
+          <div class="text-xl font-extrabold text-indigo-950 tabular-nums mt-0.5">${evalItems.length} / ${doneItems.length}</div>
+        </div>
+        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+          <div class="text-[11px] font-bold uppercase text-slate-600">Avg Talk Rating</div>
+          <div class="text-xl font-extrabold text-slate-900 tabular-nums mt-0.5">${avgScore}${avgScore !== '—' ? ' / 5' : ''}</div>
+        </div>
+      `;
+
+      let filtered = talkRequests;
+      if (adminTalkOverviewTab === 'PENDING') {
+        filtered = pendingItems;
+      } else if (adminTalkOverviewTab === 'DONE') {
+        filtered = doneItems;
+      }
+
+      if (!filtered.length) {
+        listEl.innerHTML = '<p class="text-xs text-slate-400 py-6 text-center">No talk records in this filter yet.</p>';
+        return;
+      }
+
+      listEl.innerHTML = filtered.map((r) => {
+        const st = r.caseStatus || 'Pending';
+        const isDone = st === 'Talk Done';
+        const badgeCls = isDone
+          ? 'bg-teal-100 text-teal-900'
+          : st === 'Accepted'
+          ? 'bg-emerald-100 text-emerald-900'
+          : st === 'Declined'
+          ? 'bg-rose-100 text-rose-900'
+          : 'bg-amber-100 text-amber-950';
+
+        const ev = r.studentEvaluation || null;
+        const evalSection = ev
+          ? `<div class="p-3 rounded-xl bg-teal-50/80 border border-teal-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+               <div class="space-y-0.5">
+                 <div class="text-[11px] font-extrabold uppercase tracking-wider text-teal-800">Student Post-Talk Evaluation</div>
+                 <p class="text-xs text-slate-800 font-medium">“${escapeHtml(ev.message)}”</p>
+               </div>
+               <div class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white border border-teal-200 shrink-0 self-start sm:self-center">
+                 <span class="text-lg leading-none">${escapeHtml(ev.emoji)}</span>
+                 <span class="text-xs font-extrabold text-teal-950">${escapeHtml(ev.label)} (${ev.score}/5)</span>
+               </div>
+             </div>`
+          : `<div class="p-2.5 rounded-xl bg-white border border-slate-200 text-[11px] text-slate-500">
+               ${isDone ? 'Talk marked done — student has not submitted post-talk evaluation yet.' : 'Talk still pending/scheduled — student evaluation unlocks once marked Talk Done.'}
+             </div>`;
+
+        return `
+          <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-2.5 text-xs">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <div>
+                <span class="font-extrabold text-sm text-slate-900">${escapeHtml(r.studentName || 'Learner')}</span>
+                <span class="text-slate-500"> (${escapeHtml(r.gradeLevel || 'SHS')}${r.lrn ? ' • LRN ' + escapeHtml(r.lrn) : ''})</span>
+                <span class="text-slate-600"> → <strong>${escapeHtml(r.withPerson || 'Teacher')}</strong></span>
+              </div>
+              <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full ${badgeCls} self-start sm:self-center">${escapeHtml(st)}</span>
+            </div>
+            <div class="text-[11px] text-slate-600">
+              <strong class="text-teal-800">${escapeHtml(r.mode || 'Check-In')}</strong> • ${escapeHtml(r.time || r.dateISO || '')} • Topic: “${escapeHtml(r.note || 'Requested a talk.')}”
+            </div>
+            ${evalSection}
+          </div>
+        `;
+      }).join('');
+    }
+
     async function updateTalkRequestStatus(reqId, nextStatus) {
       const target = talkRequests.find((item) => String(item.id) === String(reqId));
       if (!target) return;
@@ -4483,6 +5003,9 @@
       target.updatedAt = Date.now();
       persistData();
       renderTeacherConsole();
+      if (!document.getElementById('adminTalksOverviewModal')?.classList.contains('hidden')) {
+        renderAdminTalksOverviewModal();
+      }
       await pushToSheetCloud('requests', target);
       showToast(`Updated talk request to "${nextStatus}".`, 'success');
     }
@@ -4502,6 +5025,9 @@
       talkRequests = talkRequests.filter((item) => String(item.id).trim() !== cleanId);
       persistData();
       renderTeacherConsole();
+      if (!document.getElementById('adminTalksOverviewModal')?.classList.contains('hidden')) {
+        renderAdminTalksOverviewModal();
+      }
       await deleteRecordOnCloud('requests', cleanId);
       await syncTombstonesToCloud();
       showToast('Deleted talk request permanently.', 'success');
